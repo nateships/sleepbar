@@ -77,7 +77,7 @@ The source is here so anyone can read what the app does. Building it yourself is
 ### Requirements
 
 - Xcode 26 (macOS 15+)
-- [mise](https://mise.jdx.dev) for the CLI toolchain (`gh`, `xcbeautify`, `actionlint`)
+- [mise](https://mise.jdx.dev) for the CLI toolchain (`gh`, `xcbeautify`, `hk`, `actionlint`, `jactionlint`)
 - For tests: Xcode signed in to an Apple Developer team, so the test host can be signed
 
 ### Setup
@@ -86,6 +86,7 @@ The source is here so anyone can read what the app does. Building it yourself is
 git clone git@github.com:nateships/sleepbar.git
 cd sleepbar
 mise install
+hk install --mise   # enable the git hooks (hk.pkl)
 open SleepBar.xcodeproj
 ```
 
@@ -94,7 +95,7 @@ open SleepBar.xcodeproj
 ```bash
 mise run build     # Debug build, no code signing
 mise run test      # Unit tests (needs Xcode signed in)
-mise run lint      # Lint GitHub Actions workflows
+mise run lint      # Every git hook check on the whole tree
 mise tasks         # List everything
 ```
 
@@ -219,6 +220,7 @@ sleepbar/
 │   └── release.yml                # Tag-driven release
 ├── CHANGELOG.md                   # Source of truth; the website fetches it from main via redirect
 ├── LICENSE                        # GPL-3.0
+├── hk.pkl                         # Git hooks, also run in CI
 └── mise.toml                      # Toolchain pins and tasks
 ```
 

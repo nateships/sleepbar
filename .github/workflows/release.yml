@@ -33,8 +33,7 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: release
@@ -45,26 +44,31 @@ jobs:
     if: ${{ !inputs.tap_only }}
     runs-on: macos-26
     timeout-minutes: 60
+    # gh creates, fills and publishes the GitHub release.
+    permissions:
+      contents: write
     outputs:
       version: ${{ steps.version.outputs.version }}
       publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # No cache: a poisoned cache entry must not get into a signed release.
       - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5
         with:
-          cache: true
+          cache: false
 
       - name: Resolve version
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then
             VERSION="${GITHUB_REF_NAME#v}"
             PUBLISH=true
           else
-            VERSION="${{ inputs.version }}"
+            VERSION="$INPUT_VERSION"
             PUBLISH="${{ inputs.publish }}"
           fi
           {
