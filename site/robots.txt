@@ -4,4 +4,3 @@ Allow: /
 
 # Sitemaps
 Sitemap: https://sleepbar.app/sitemap.xml
-

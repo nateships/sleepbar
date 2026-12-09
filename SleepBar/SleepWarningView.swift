@@ -12,7 +12,7 @@ struct SleepWarningView: View {
     let onCancel: () -> Void
     let onSnooze: (Int) -> Void
     let onSleepNow: () -> Void
-    
+
     var body: some View {
         VStack(spacing: 16) {
             // Warning Icon
@@ -20,12 +20,12 @@ struct SleepWarningView: View {
                 .font(.system(size: 40))
                 .foregroundStyle(.orange)
                 .padding(.top, 16)
-            
+
             // Title
             Text("Sleep Timer Expiring Soon")
                 .font(.title3)
                 .fontWeight(.semibold)
-            
+
             // Time Remaining
             VStack(spacing: 2) {
                 Text("Your Mac will sleep in")
@@ -39,7 +39,7 @@ struct SleepWarningView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            
+
             // Sleep Mode Info
             HStack(spacing: 4) {
                 Image(systemName: timerManager.sleepMode == .system ? "power" : "display")
@@ -49,7 +49,7 @@ struct SleepWarningView: View {
             }
             .foregroundStyle(.secondary)
             .padding(.bottom, 4)
-            
+
             // Action Buttons
             VStack(spacing: 12) {
                 // Snooze Options
@@ -58,7 +58,7 @@ struct SleepWarningView: View {
                     SnoozeButton(title: "+ 10 min") { onSnooze(10) }
                     SnoozeButton(title: "+ 30 min") { onSnooze(30) }
                 }
-                
+
                 // Sleep Now Button
                 Button(action: onSleepNow) {
                     Label("Sleep Now", systemImage: "moon.zzz.fill")
@@ -69,7 +69,7 @@ struct SleepWarningView: View {
                 .foregroundColor(.white)
                 .background(Color.orange)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                
+
                 // Cancel Button
                 Button(action: onCancel) {
                     Label("Cancel Timer", systemImage: "xmark.circle.fill")
@@ -103,7 +103,7 @@ struct SleepWarningView: View {
 struct SnoozeButton: View {
     let title: String
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             Text(title)
@@ -126,4 +126,3 @@ struct SnoozeButton: View {
     )
     .environmentObject(SleepTimerManager())
 }
-

@@ -57,7 +57,7 @@ struct ContentView: View {
     @AppStorage("lastHour") private var hourText: String = "10"
     @AppStorage("lastMinute") private var minuteText: String = "00"
     @AppStorage("lastIsPM") private var isPM: Bool = true
-    
+
     // Alert time input
     @State private var alertMinutesText: String = "1"
     @State private var alertMinutes: Int = 1
@@ -66,25 +66,25 @@ struct ContentView: View {
     // change it in System Settings. The read is an XPC call, so it is not
     // in the initializer, which runs on every view update.
     @State private var launchAtLogin = false
-    
+
     // Force refresh of target times when menu opens
     @State private var refreshID = UUID()
 
     // Current Now Playing item. Queried each time the menu opens.
     @StateObject private var nowPlaying = NowPlayingMonitor()
-    
+
     enum CustomTimerMode: String, CaseIterable {
         case duration = "Duration"
         case specificTime = "Specific Time"
     }
-    
+
     let quickTimers = [
         (minutes: 15, label: "15m"),
         (minutes: 30, label: "30m"),
         (minutes: 60, label: "1h"),
         (minutes: 120, label: "2h")
     ]
-    
+
     var body: some View {
         VStack(spacing: 0) {
             if timerManager.isActive {
@@ -113,7 +113,7 @@ struct ContentView: View {
             nowPlaying.refresh()
         }
     }
-    
+
     private var activeTimerView: some View {
         VStack(spacing: 16) {
             // Header
@@ -121,65 +121,65 @@ struct ContentView: View {
                 Image(systemName: "moon.zzz.fill")
                     .font(.title2)
                     .foregroundStyle(.blue)
-                
+
                 Text("SleepBar")
                     .font(.headline)
                     .fontWeight(.semibold)
-                
+
                 Spacer()
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             // Timer Display
             VStack(spacing: 8) {
                 Text(timerManager.timeRemainingText)
                     .font(.system(size: 42, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
-                
+
                 Text("Sleep at \(timerManager.targetTimeText)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                
+
                 Label(timerManager.sleepMode.rawValue, systemImage: timerManager.sleepMode == .system ? "power" : "display")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             .padding(.vertical, 8)
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             // Quick Extension Buttons
             VStack(spacing: 8) {
                 Text("Extend Timer")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                
+
                 HStack(spacing: 8) {
                     Button("+5m") {
                         timerManager.snoozeTimer(minutes: 5)
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.regular)
-                    
+
                     Button("+10m") {
                         timerManager.snoozeTimer(minutes: 10)
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.regular)
-                    
+
                     Button("+30m") {
                         timerManager.snoozeTimer(minutes: 30)
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.regular)
-                    
+
                     Button("+1h") {
                         timerManager.snoozeTimer(minutes: 60)
                     }
@@ -189,10 +189,10 @@ struct ContentView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             // Cancel Button
             Button(action: {
                 timerManager.cancelTimer()
@@ -204,10 +204,10 @@ struct ContentView: View {
             .tint(.red)
             .controlSize(.large)
             .padding(.horizontal, 16)
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             // Quit Button
             Button(action: {
                 NSApplication.shared.terminate(nil)
@@ -221,7 +221,7 @@ struct ContentView: View {
             .padding(.bottom, 12)
         }
     }
-    
+
     private var timerSelectionView: some View {
         VStack(spacing: 16) {
             // Header
@@ -229,19 +229,19 @@ struct ContentView: View {
                 Image(systemName: "moon.zzz")
                     .font(.title2)
                     .foregroundStyle(.blue)
-                
+
                 Text("SleepBar")
                     .font(.headline)
                     .fontWeight(.semibold)
-                
+
                 Spacer()
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             // Quick Timer Buttons
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(quickTimers, id: \.minutes) { option in
@@ -325,7 +325,7 @@ struct ContentView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
             }
-            
+
             // Custom Timer Toggle
             Button(action: {
                 withAnimation(.spring(response: 0.3)) {
@@ -344,16 +344,16 @@ struct ContentView: View {
                 .padding(.vertical, 8)
             }
             .buttonStyle(.plain)
-            
+
             // Custom Timer Input (expandable)
             if showCustomInput {
                 customTimerSection
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             // Sleep Mode Picker
             VStack(spacing: 6) {
                 Text("Sleep Mode")
@@ -361,7 +361,7 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
-                
+
                 Picker("", selection: $selectedSleepMode) {
                     ForEach(SleepMode.allCases, id: \.self) { mode in
                         Text(mode.rawValue).tag(mode)
@@ -373,10 +373,10 @@ struct ContentView: View {
                     timerManager.setSleepMode(newValue)
                 }
             }
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             // Pre-Sleep Alert Settings
             VStack(spacing: 10) {
                 // Toggle with label
@@ -388,7 +388,7 @@ struct ContentView: View {
                         set: { timerManager.setWarningEnabled($0) }
                     )
                 )
-                
+
                 // Alert time input (only visible when enabled)
                 if timerManager.warningEnabled {
                     VStack(spacing: 6) {
@@ -396,7 +396,7 @@ struct ContentView: View {
                             Text("Alert")
                                 .font(.caption)
                                 .foregroundStyle(timerManager.isAlertTimeInvalid ? .red : .secondary)
-                            
+
                             HStack(spacing: 0) {
                                 // Text field
                                 TextField("1", text: $alertMinutesText)
@@ -415,7 +415,7 @@ struct ContentView: View {
                                             timerManager.isAlertTimeInvalid = false
                                         }
                                     }
-                                
+
                                 // Stepper buttons
                                 VStack(spacing: 0) {
                                     Button(action: {
@@ -434,7 +434,7 @@ struct ContentView: View {
                                     }
                                     .buttonStyle(.plain)
                                     .background(timerManager.isAlertTimeInvalid ? Color.red.opacity(0.15) : Color.blue.opacity(0.15))
-                                    
+
                                     Button(action: {
                                         if alertMinutes > 1 {
                                             alertMinutes -= 1
@@ -458,14 +458,14 @@ struct ContentView: View {
                                 RoundedRectangle(cornerRadius: 6)
                                     .stroke(timerManager.isAlertTimeInvalid ? Color.red.opacity(0.4) : Color.blue.opacity(0.2), lineWidth: 1)
                             )
-                            
+
                             Text(alertMinutes == 1 ? "minute before sleeping" : "minutes before sleeping")
                                 .font(.caption)
                                 .foregroundStyle(timerManager.isAlertTimeInvalid ? .red : .secondary)
-                            
+
                             Spacer()
                         }
-                        
+
                         // Error message
                         if timerManager.isAlertTimeInvalid {
                             HStack(spacing: 4) {
@@ -484,10 +484,10 @@ struct ContentView: View {
                 }
             }
             .padding(.vertical, 4)
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             // Open at Login
             SettingsToggleRow(
                 title: "Open at Login",
@@ -542,7 +542,7 @@ struct ContentView: View {
                 .padding(.vertical, 8)
                 .background(Color.red.opacity(0.1))
             }
-            
+
             // App Menu Section
             VStack(spacing: 4) {
                 Button(action: {
@@ -558,7 +558,7 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
-                
+
                 if !licenseManager.isLicensed {
                     Button(action: {
                         dismiss()
@@ -575,7 +575,7 @@ struct ContentView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
                 }
-                
+
                 Button(action: {
                     dismiss()
                     openWindow(id: "about")
@@ -591,10 +591,10 @@ struct ContentView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
             }
-            
+
             Divider()
                 .padding(.horizontal, 16)
-            
+
             #if DEBUG
             // Dev Tools Button
             Button(action: {
@@ -611,7 +611,7 @@ struct ContentView: View {
             .padding(.horizontal, 16)
             .padding(.top, 4)
             #endif
-            
+
             // Quit Button
             Button(action: {
                 NSApplication.shared.terminate(nil)
@@ -625,7 +625,7 @@ struct ContentView: View {
             .padding(.bottom, 12)
         }
     }
-    
+
     private var customTimerSection: some View {
         VStack(spacing: 12) {
             // Mode Selector
@@ -635,16 +635,16 @@ struct ContentView: View {
                 }
             }
             .pickerStyle(.segmented)
-            
+
             Divider()
-            
+
             // Input Fields based on mode
             if customMode == .duration {
                 durationInputFields
             } else {
                 specificTimeInputFields
             }
-            
+
             // Single Start Button
             Button(action: startCustomTimer) {
                 HStack {
@@ -665,7 +665,7 @@ struct ContentView: View {
         .padding(.horizontal, 16)
         .id(refreshID) // Force refresh when refreshID changes
     }
-    
+
     private var durationInputFields: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -684,11 +684,11 @@ struct ContentView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                
+
                 Text(":")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(.secondary)
-                
+
                 VStack(spacing: 4) {
                     TextField("15", text: $minutesText)
                         .textFieldStyle(.plain)
@@ -706,7 +706,7 @@ struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            
+
             // Target time display
             if isCustomTimerValid {
                 HStack(spacing: 4) {
@@ -720,7 +720,7 @@ struct ContentView: View {
         }
         .padding(.vertical, 8)
     }
-    
+
     private var specificTimeInputFields: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -734,11 +734,11 @@ struct ContentView: View {
                     .onChange(of: hourText) { _, newValue in
                         hourText = filterHour(newValue)
                     }
-                
+
                 Text(":")
                     .font(.system(size: 32, weight: .bold))
                     .foregroundStyle(.secondary)
-                
+
                 TextField("00", text: $minuteText)
                     .textFieldStyle(.plain)
                     .multilineTextAlignment(.center)
@@ -749,7 +749,7 @@ struct ContentView: View {
                     .onChange(of: minuteText) { _, newValue in
                         minuteText = filterMinute(newValue)
                     }
-                
+
                 Picker("", selection: $isPM) {
                     Text("AM").tag(false)
                     Text("PM").tag(true)
@@ -761,7 +761,7 @@ struct ContentView: View {
         }
         .padding(.vertical, 8)
     }
-    
+
     private var isCustomTimerValid: Bool {
         if customMode == .duration {
             let h = Int(hoursText) ?? 0
@@ -772,7 +772,7 @@ struct ContentView: View {
             return hour >= 1 && hour <= 12 && minute >= 0 && minute <= 59
         }
     }
-    
+
     private func startCustomTimer() {
         guard licenseManager.canUseApp else {
             openWindow(id: "license")
@@ -792,30 +792,30 @@ struct ContentView: View {
             startTimeBasedTimer()
         }
     }
-    
+
     private func filterNumeric(_ value: String, max: Int) -> String {
         SleepBar.filterNumeric(value, max: max)
     }
-    
+
     private func filterHour(_ value: String) -> String {
         SleepBar.filterHour(value)
     }
-    
+
     private func filterMinute(_ value: String) -> String {
         SleepBar.filterMinute(value)
     }
-    
+
     private func startTimeBasedTimer() {
         guard let hour = Int(hourText), let minute = Int(minuteText),
               let targetDate = sleepTargetDate(hour12: hour, minute: minute, isPM: isPM) else { return }
         timerManager.startTimer(until: targetDate)
     }
-    
+
     private func targetTimeForMinutes(_ minutes: Int) -> String {
         let targetDate = Date().addingTimeInterval(TimeInterval(minutes * 60))
         return SleepTimerManager.timeFormatter.string(from: targetDate)
     }
-    
+
     /// "48m" or "1h 12m". Used for the Now Playing row.
     private func compactDuration(_ seconds: TimeInterval) -> String {
         let total = Int(seconds.rounded()) / 60
@@ -834,7 +834,7 @@ struct ContentView: View {
         let targetDate = Date().addingTimeInterval(totalSeconds)
         return SleepTimerManager.timeFormatter.string(from: targetDate)
     }
-    
+
     // An empty field shows only its placeholder, but the Start button
     // stays disabled. Restore the defaults so the two do not disagree.
     private func restoreEmptyCustomInputs() {
@@ -852,7 +852,7 @@ private struct SettingsToggleRow: View {
     let title: String
     let caption: String
     let isOn: Binding<Bool>
-    
+
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
@@ -863,9 +863,9 @@ private struct SettingsToggleRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            
+
             Spacer()
-            
+
             Toggle("", isOn: isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)

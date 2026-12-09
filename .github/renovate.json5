@@ -76,7 +76,7 @@
       groupName: "GitHub Actions (major)",
     },
     {
-      // Tool pins in mise.toml (gh, xcbeautify, actionlint).
+      // Tool pins in mise.toml (gh, xcbeautify, hk, jactionlint).
       matchManagers: ["mise"],
       groupName: "mise tools",
       matchUpdateTypes: ["minor", "patch"],

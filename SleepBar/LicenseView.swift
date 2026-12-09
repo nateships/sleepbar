@@ -11,13 +11,13 @@ import AppKit
 struct LicenseView: View {
     @ObservedObject var licenseManager = LicenseManager.shared
     @Environment(\.dismiss) private var dismiss
-    
+
     @State private var licenseKey = ""
     @State private var email = ""
     @State private var showError = false
     @State private var errorMessage = ""
     @State private var isActivating = false
-    
+
     var body: some View {
         VStack(spacing: 20) {
             // Header
@@ -31,11 +31,11 @@ struct LicenseView: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                
+
                 Text("Activate SleepBar")
                     .font(.title2)
                     .fontWeight(.bold)
-                
+
                 if licenseManager.isTrialActive {
                     Text("\(licenseManager.daysRemainingInTrial) days left in trial")
                         .font(.subheadline)
@@ -47,10 +47,10 @@ struct LicenseView: View {
                 }
             }
             .padding(.top, 20)
-            
+
             Divider()
                 .padding(.horizontal, 20)
-            
+
             // Form
             VStack(alignment: .leading, spacing: 16) {
                 Text("Enter your license key and email from your purchase")
@@ -58,7 +58,7 @@ struct LicenseView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
-                
+
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Email")
@@ -69,7 +69,7 @@ struct LicenseView: View {
                             .textContentType(.emailAddress)
                             .disableAutocorrection(true)
                     }
-                    
+
                     VStack(alignment: .leading, spacing: 6) {
                         Text("License Key")
                             .font(.caption)
@@ -81,7 +81,7 @@ struct LicenseView: View {
                     }
                 }
                 .padding(.horizontal, 30)
-                
+
                 if showError {
                     Text(errorMessage)
                         .font(.caption)
@@ -89,7 +89,7 @@ struct LicenseView: View {
                         .padding(.horizontal, 30)
                 }
             }
-            
+
             // Actions
             VStack(spacing: 12) {
                 Button(action: activateLicense) {
@@ -105,7 +105,7 @@ struct LicenseView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(licenseKey.isEmpty || email.isEmpty || isActivating)
-                
+
                 HStack(spacing: 20) {
                     Button("Purchase License") {
                         if let url = URL(string: "https://sleepbar.app/purchase") {
@@ -113,7 +113,7 @@ struct LicenseView: View {
                         }
                     }
                     .buttonStyle(.bordered)
-                    
+
                     if licenseManager.isTrialActive {
                         Button("Continue Trial") {
                             dismiss()
@@ -130,7 +130,7 @@ struct LicenseView: View {
             activateWindow()
         }
     }
-    
+
     private func activateWindow() {
         DispatchQueue.main.async {
             if let window = NSApplication.shared.windows.first(where: { $0.title == "Activate SleepBar" }) {
@@ -140,17 +140,17 @@ struct LicenseView: View {
             }
         }
     }
-    
+
     private func activateLicense() {
         showError = false
         isActivating = true
-        
+
         Task {
             let result = await licenseManager.activateLicense(key: licenseKey, email: email)
-            
+
             await MainActor.run {
                 isActivating = false
-                
+
                 if result.success {
                     dismiss()
                 } else {
@@ -165,4 +165,3 @@ struct LicenseView: View {
 #Preview {
     LicenseView()
 }
-

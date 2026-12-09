@@ -23,7 +23,11 @@ jobs:
         with:
           cache: true
 
-      - name: Lint workflows
+      # Every hk step, enforced so --no-verify cannot skip them.
+      # HK_FILE: only the shared config, never a local hk.local.pkl.
+      - name: Lint
+        env:
+          HK_FILE: hk.pkl
         run: mise run lint
 
       - name: Build

@@ -1,0 +1,50 @@
+// Git hooks for SleepBar, run by hk (https://hk.jdx.dev).
+//
+// CI runs the same checks on all files (.github/workflows/ci.yml).
+//
+//   Enable once per clone:  hk install --mise
+//   Check every file:       hk check --all      (mise run lint)
+//   Apply the fixers:       hk fix
+//
+// The tools come from mise.toml.
+//
+// pre-commit: a fixer that changes a file stops the commit, and nothing is
+// staged for you. Look at the change, stage it, and commit again.
+
+// The hk: modules come from the installed hk, so mise.toml has the only pin.
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+// Report every failing step, not only the first one.
+fail_fast = false
+
+steps {
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+  ["end-of-file-fixer"] = Builtins.newlines
+  // Conflict markers fail the step on every run, also outside a merge.
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  // The app icon and the site images are larger than the 500 kB default.
+  ["check-added-large-files"] = (Builtins.check_added_large_files) {
+    check { command { argv = List("hk", "util", "check-added-large-files", "--maxkb", "1024", "{{files}}") } }
+  }
+
+  // The correctness, the security and the policy of the workflows. Offline:
+  // the online checks are off by default.
+  ["jactionlint"] = Builtins.jactionlint
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    stage = false
+    fail_on_fix = true
+  }
+  // release-please reads the commit subjects, so they follow Conventional
+  // Commits: feat: ..., fix: ..., docs: ..., chore: ...
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+}

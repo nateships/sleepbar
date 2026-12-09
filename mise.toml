@@ -1,7 +1,8 @@
 [tools]
 gh = "2.106.1"
 xcbeautify = "3.2.1"
-actionlint = "1.7.12"
+hk = "2.15.0"         # git hooks (hk.pkl), also run in CI
+jactionlint = "2.7.1" # workflow correctness, security and policy
 
 [env]
 DERIVED_DATA_PATH = "{{config_root}}/build/DerivedData"
@@ -19,8 +20,8 @@ description = "Run unit tests (Xcode must be signed in to the team)"
 run = "scripts/test.sh"
 
 [tasks.lint]
-description = "Lint GitHub Actions workflows"
-run = "actionlint"
+description = "Run every check of hk.pkl on the whole tree"
+run = "hk check --all"
 
 [tasks.release]
 description = "Publish a release by hand, without release-please. Needs a CHANGELOG.md section. Usage: mise run release 1.1.1"
