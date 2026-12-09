@@ -28,10 +28,8 @@ steps {
     check { command { argv = List("hk", "util", "check-added-large-files", "--maxkb", "1024", "{{files}}") } }
   }
 
-  // The correctness of the workflows.
-  ["actionlint"] = Builtins.actionlint
-  // The security and the policy of the workflows. It also does the checks
-  // of actionlint again. Offline: the online checks are off by default.
+  // The correctness, the security and the policy of the workflows. Offline:
+  // the online checks are off by default.
   ["jactionlint"] = Builtins.jactionlint
 }
 

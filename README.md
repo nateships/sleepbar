@@ -77,7 +77,7 @@ The source is here so anyone can read what the app does. Building it yourself is
 ### Requirements
 
 - Xcode 26 (macOS 15+)
-- [mise](https://mise.jdx.dev) for the CLI toolchain (`gh`, `xcbeautify`, `hk`, `actionlint`, `jactionlint`)
+- [mise](https://mise.jdx.dev) for the CLI toolchain (`gh`, `xcbeautify`, `hk`, `jactionlint`)
 - For tests: Xcode signed in to an Apple Developer team, so the test host can be signed
 
 ### Setup

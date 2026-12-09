@@ -2,8 +2,7 @@
 gh = "2.106.1"
 xcbeautify = "3.2.1"
 hk = "2.15.0"         # git hooks (hk.pkl), also run in CI
-actionlint = "1.7.12" # workflow correctness
-jactionlint = "2.7.1" # workflow security and policy
+jactionlint = "2.7.1" # workflow correctness, security and policy
 
 [env]
 DERIVED_DATA_PATH = "{{config_root}}/build/DerivedData"
