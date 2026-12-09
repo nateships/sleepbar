@@ -13,11 +13,11 @@ struct AboutView: View {
     @Environment(\.openWindow) private var openWindow
     @State private var telemetryEnabled: Bool = TelemetryManager.shared.isEnabled
     @State private var isDeactivating = false
-    
+
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
     }
-    
+
     var body: some View {
         VStack(spacing: 20) {
             // Icon
@@ -31,19 +31,19 @@ struct AboutView: View {
                     )
                 )
                 .padding(.top, 20)
-            
+
             // App Name
             Text("SleepBar")
                 .font(.system(size: 28, weight: .bold))
-            
+
             // Version
             Text("Version \(appVersion)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            
+
             Divider()
                 .padding(.horizontal, 30)
-            
+
             // Description
             VStack(spacing: 8) {
                 Text("A simple and elegant sleep timer")
@@ -52,7 +52,7 @@ struct AboutView: View {
                     .font(.body)
             }
             .foregroundStyle(.secondary)
-            
+
             // Website Link
             Link(destination: URL(string: "https://sleepbar.app")!) {
                 HStack(spacing: 4) {
@@ -64,7 +64,7 @@ struct AboutView: View {
                 .foregroundStyle(.blue)
             }
             .buttonStyle(.plain)
-            
+
             // License Status
             VStack(spacing: 10) {
                 if licenseManager.isLicensed {
@@ -112,7 +112,7 @@ struct AboutView: View {
                         }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
-                        
+
                         Button("Purchase") {
                             if let url = URL(string: "https://sleepbar.app/purchase") {
                                 NSWorkspace.shared.open(url)
@@ -135,7 +135,7 @@ struct AboutView: View {
                         }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
-                        
+
                         Button("Purchase") {
                             if let url = URL(string: "https://sleepbar.app/purchase") {
                                 NSWorkspace.shared.open(url)
@@ -146,10 +146,10 @@ struct AboutView: View {
                     }
                 }
             }
-            
+
             Divider()
                 .padding(.horizontal, 30)
-            
+
             VStack(spacing: 8) {
                 HStack {
                     Text("Share Analytics")
@@ -165,16 +165,16 @@ struct AboutView: View {
                             TelemetryManager.shared.isEnabled = newValue
                         }
                 }
-                
+
                 Text("Anonymous usage data sent via Apple's iCloud (CloudKit). No personal information is collected or linked to your identity.")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 30)
-            
+
             Spacer()
-            
+
             // Copyright
             Text("© 2025 Nate O'Farrell")
                 .font(.caption)
@@ -186,7 +186,7 @@ struct AboutView: View {
             activateWindow()
         }
     }
-    
+
     private func activateWindow() {
         DispatchQueue.main.async {
             NSApp.activate(ignoringOtherApps: true)
@@ -201,4 +201,3 @@ struct AboutView: View {
 #Preview {
     AboutView()
 }
-

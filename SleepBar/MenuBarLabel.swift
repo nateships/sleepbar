@@ -9,12 +9,12 @@ import SwiftUI
 
 struct MenuBarLabel: View {
     @EnvironmentObject var timerManager: SleepTimerManager
-    
+
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: timerManager.isActive ? "moon.zzz.fill" : "moon.zzz")
                 .symbolRenderingMode(.hierarchical)
-            
+
             if timerManager.isActive {
                 Text(timerManager.timeRemainingText)
                     .monospacedDigit()
@@ -32,4 +32,3 @@ struct MenuBarLabel: View {
     MenuBarLabel()
         .environmentObject(SleepTimerManager())
 }
-

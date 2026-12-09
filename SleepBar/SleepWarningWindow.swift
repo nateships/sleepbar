@@ -10,7 +10,7 @@ import AppKit
 
 class SleepWarningWindow: NSWindow {
     static let shared = SleepWarningWindow()
-    
+
     private init() {
         // Make window larger to accommodate shadow and rounded corners
         super.init(
@@ -19,7 +19,7 @@ class SleepWarningWindow: NSWindow {
             backing: .buffered,
             defer: false
         )
-        
+
         self.isReleasedWhenClosed = false
         self.backgroundColor = .clear
         self.isOpaque = false
@@ -29,30 +29,29 @@ class SleepWarningWindow: NSWindow {
         self.isMovableByWindowBackground = true
         self.center()
     }
-    
+
     func show(timerManager: SleepTimerManager, onCancel: @escaping () -> Void, onSnooze: @escaping (Int) -> Void, onSleepNow: @escaping () -> Void) {
         let hostingController = NSHostingController(
             rootView: SleepWarningView(onCancel: onCancel, onSnooze: onSnooze, onSleepNow: onSleepNow)
                 .environmentObject(timerManager)
         )
-        
+
         // Critical: Make the hosting view fully transparent
         hostingController.view.wantsLayer = true
         hostingController.view.layer?.backgroundColor = CGColor.clear
-        
+
         self.contentViewController = hostingController
-        
+
         // Force the window to appear on top of everything
         NSApp.activate()
         self.makeKeyAndOrderFront(nil)
         self.orderFrontRegardless()
-        
+
         // Play alert sound
         NSSound.beep()
     }
-    
+
     func hide() {
         self.orderOut(nil)
     }
 }
-

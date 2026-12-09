@@ -5,7 +5,7 @@
   X-XSS-Protection: 1; mode=block
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=()
-  
+
 # Cache static assets for 1 week
 /media/*
   Cache-Control: public, max-age=604800
@@ -19,4 +19,3 @@
 
 /privacy.html
   Cache-Control: public, max-age=0, must-revalidate
-

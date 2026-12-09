@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
     <!-- Primary Meta Tags -->
     <title>SleepBar - Beautiful Sleep Timer for Mac | Schedule macOS Sleep Timer</title>
     <meta name="title" content="SleepBar - Beautiful Sleep Timer for Mac | Schedule macOS Sleep Timer">
@@ -12,13 +12,13 @@
     <meta name="author" content="Nate O'Farrell">
     <meta name="theme-color" content="#007AFF">
     <link rel="canonical" href="https://sleepbar.app/">
-    
+
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://github.com" crossorigin>
     <link rel="preconnect" href="https://checkout.dodopayments.com" crossorigin>
     <link rel="dns-prefetch" href="https://github.com">
     <link rel="dns-prefetch" href="https://checkout.dodopayments.com">
-    
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleepbar.app/">
@@ -27,21 +27,21 @@
     <meta property="og:image" content="https://sleepbar.app/media/app.png">
     <meta property="og:site_name" content="SleepBar">
     <meta property="og:locale" content="en_US">
-    
+
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://sleepbar.app/">
     <meta name="twitter:title" content="SleepBar - Beautiful Sleep Timer for Mac">
     <meta name="twitter:description" content="A simple and elegant sleep timer for macOS. Set your Mac to sleep at a specific time or after a duration.">
     <meta name="twitter:image" content="https://sleepbar.app/media/app.png">
-    
+
     <!-- Favicon -->
     <link rel="icon" href="media/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="media/icon.png">
-    
+
     <!-- Critical Resources (load in priority order) -->
     <link rel="preload" as="image" href="media/app.webp" type="image/webp" fetchpriority="high">
-    
+
     <!-- Inlined CSS for instant render (eliminates 160ms render-blocking request) -->
     <style>
         * {
@@ -704,7 +704,7 @@
             .brew-install {
                 font-size: 0.85rem;
             }
-            
+
             .faq-item summary {
                 font-size: 1rem;
             }
@@ -735,7 +735,7 @@
             }
         }
     </style>
-    
+
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
     {
@@ -772,7 +772,7 @@
       }
     }
     </script>
-    
+
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -790,7 +790,7 @@
       ]
     }
     </script>
-    
+
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -892,8 +892,8 @@
                 <div class="app-preview">
                     <picture>
                         <source srcset="media/app.webp" type="image/webp">
-                        <img src="media/app.png" 
-                             alt="SleepBar macOS menu bar app interface showing sleep timer options with quick presets, custom duration, and scheduled sleep time controls" 
+                        <img src="media/app.png"
+                             alt="SleepBar macOS menu bar app interface showing sleep timer options with quick presets, custom duration, and scheduled sleep time controls"
                              class="app-screenshot"
                              width="662"
                              height="1330"
@@ -1048,12 +1048,12 @@
             try {
                 const response = await fetch('CHANGELOG.md');
                 const text = await response.text();
-                
+
                 const container = document.getElementById('changelog-content');
                 container.innerHTML = parseChangelog(text);
             } catch (error) {
                 console.error('Error loading changelog:', error);
-                document.getElementById('changelog-content').innerHTML = 
+                document.getElementById('changelog-content').innerHTML =
                     '<p style="text-align: center; color: var(--text-light);">Unable to load changelog. Please visit our <a href="https://github.com/nateships/sleepbar/releases">releases page</a>.</p>';
             }
         }
@@ -1079,25 +1079,25 @@
             let currentVersion = null;
             let currentSection = null;
             let inList = false;
-            
+
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i].trim();
-                
+
                 // Skip header and intro
-                if (line.startsWith('# Changelog') || 
-                    line.startsWith('All notable changes') || 
+                if (line.startsWith('# Changelog') ||
+                    line.startsWith('All notable changes') ||
                     line.startsWith('The format is based') ||
                     line.startsWith('[1.0.0]: https://') ||
                     line === '---' ||
                     line === '') {
                     continue;
                 }
-                
+
                 // Stop at "Future Releases"
                 if (line.startsWith('## Future Releases')) {
                     break;
                 }
-                
+
                 // Version header, either form:
                 //   ## [1.0.0] - 01-31-2026
                 //   ## [1.3.0](https://github.com/.../compare/v1.2.0...v1.3.0) (2026-09-20)
@@ -1110,19 +1110,19 @@
                     if (currentVersion) {
                         html += '</div>';
                     }
-                    
+
                     // Parse version and date
                     const versionMatch = line.match(/## \[([^\]]+)\](?:\([^)]*\))?\s*(?:-\s*(.+)|\((.+)\))/);
                     if (versionMatch) {
                         const version = versionMatch[1];
                         const date = versionMatch[2] || versionMatch[3];
-                        
+
                         html += `<div class="changelog-entry">
                             <div class="version-header">
                                 <span class="version-number">Version ${version}</span>
                                 <span class="version-date">${date}</span>
                             </div>`;
-                        
+
                         currentVersion = version;
                     }
                 }
@@ -1132,7 +1132,7 @@
                         html += '</ul>';
                         inList = false;
                     }
-                    
+
                     const sectionText = line.replace('### ', '');
                     html += `<div class="version-badge">${parseInlineMarkdown(sectionText)}</div>`;
                     currentSection = sectionText;
@@ -1143,7 +1143,7 @@
                         html += '</ul>';
                         inList = false;
                     }
-                    
+
                     const subsectionText = line.replace('#### ', '');
                     html += `<div class="changelog-subsection">${parseInlineMarkdown(subsectionText)}</div>`;
                 }
@@ -1153,12 +1153,12 @@
                         html += '<ul class="changelog-list">';
                         inList = true;
                     }
-                    
+
                     const itemText = line.replace(/^[-*] /, '');
                     html += `<li>${parseInlineMarkdown(itemText)}</li>`;
                 }
             }
-            
+
             // Close any open tags
             if (inList) {
                 html += '</ul>';
@@ -1166,7 +1166,7 @@
             if (currentVersion) {
                 html += '</div>';
             }
-            
+
             return html || '<p style="text-align: center; color: var(--text-light);">No changelog entries yet.</p>';
         }
 
@@ -1175,4 +1175,3 @@
     </script>
 </body>
 </html>
-

@@ -10,11 +10,11 @@ import SwiftUI
 @main
 struct SleepBarApp: App {
     @StateObject private var timerManager = SleepTimerManager()
-    
+
     init() {
         TelemetryManager.shared.track("app_launch")
     }
-    
+
     var body: some Scene {
         MenuBarExtra {
             ContentView()
@@ -24,21 +24,21 @@ struct SleepBarApp: App {
                 .environmentObject(timerManager)
         }
         .menuBarExtraStyle(.window)
-        
+
         Window("About SleepBar", id: "about") {
             AboutView()
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .defaultPosition(.center)
-        
+
         Window("Activate SleepBar", id: "license") {
             LicenseView()
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .defaultPosition(.center)
-        
+
         #if DEBUG
         Window("Developer Tools", id: "devtools") {
             DevMenuView()
