@@ -30,7 +30,7 @@ steps {
 
   // The correctness, the security and the policy of the workflows. Offline:
   // the online checks are off by default.
-  ["jactionlint"] = Builtins.jactionlint
+  ["arbitre"] = Builtins.arbitre
 }
 
 hooks {
