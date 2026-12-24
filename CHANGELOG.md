@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.4.1](https://github.com/nateships/sleepbar/compare/v1.4.0...v1.4.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update dependency sparkle-project/sparkle to v2.11.0 ([#49](https://github.com/nateships/sleepbar/issues/49)) ([d4e99c3](https://github.com/nateships/sleepbar/commit/d4e99c30a5f8d978e590618538b6d11c27caa19f))
+
 ## [1.4.0](https://github.com/nateships/sleepbar/compare/v1.3.1...v1.4.0) (2026-11-18)
 
 
