@@ -99,7 +99,7 @@ mise run lint      # Every git hook check on the whole tree
 mise tasks         # List everything
 ```
 
-Build output goes to `build/` (gitignored). The website lives in `site/` and is deployed by Cloudflare Pages from `main`.
+Build output goes to `build/` (gitignored). The website lives in `site/` and is deployed by Vercel from `main` (`vercel.json`).
 
 ### Developer Tools (Debug Builds Only)
 
@@ -214,7 +214,7 @@ sleepbar/
 │   └── Info.plist                 # Sparkle feed URL and public key
 ├── SleepBarTests/                 # Unit tests
 ├── scripts/                       # Build, sign, notarize, appcast (used by mise tasks and CI)
-├── site/                          # sleepbar.app (Cloudflare Pages root); redirects appcast.xml and CHANGELOG.md to GitHub
+├── site/                          # sleepbar.app (Vercel); vercel.json redirects appcast.xml and CHANGELOG.md to GitHub
 ├── .github/workflows/
 │   ├── ci.yml                     # Lint and build on PRs and main
 │   └── release.yml                # Tag-driven release

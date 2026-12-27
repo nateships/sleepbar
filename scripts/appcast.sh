@@ -12,7 +12,7 @@
 #
 # The previous appcast is fetched from the latest GitHub release so that
 # generate_appcast keeps the last few items. sleepbar.app/appcast.xml
-# redirects to that same asset (see site/_redirects).
+# redirects to that same asset (see vercel.json).
 #
 # The enclosure URL points at the versioned asset on the GitHub release:
 #   https://github.com/nateships/sleepbar/releases/download/v<VERSION>/SleepBar-<VERSION>.dmg

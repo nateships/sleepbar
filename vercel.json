@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "site",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/appcast.xml",
+      "destination": "https://github.com/nateships/sleepbar/releases/latest/download/appcast.xml",
+      "statusCode": 302
+    },
+    {
+      "source": "/CHANGELOG.md",
+      "destination": "https://raw.githubusercontent.com/nateships/sleepbar/main/CHANGELOG.md",
+      "statusCode": 302
+    },
+    {
+      "source": "/purchase",
+      "destination": "https://checkout.dodopayments.com/buy/pdt_0NsEmbczmtMxeP3iZxFQb?quantity=1",
+      "statusCode": 302
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" }
+      ]
+    },
+    {
+      "source": "/media/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    }
+  ]
+}
