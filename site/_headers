@@ -11,11 +11,17 @@
   Cache-Control: public, max-age=604800
 
 /styles.css
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=0, must-revalidate
+
+/site.js
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Don't cache HTML pages (so users always get latest)
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
 /privacy.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sleepbar-vs-sleepr.html
   Cache-Control: public, max-age=0, must-revalidate

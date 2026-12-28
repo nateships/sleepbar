@@ -1,7 +1,7 @@
 # SleepBar
 
 <p align="center">
-  <img src="site/media/app.png" alt="SleepBar Interface" width="450">
+  <img src="site/media/app.png" alt="SleepBar timer and Now Playing controls" width="344">
 </p>
 
 <p align="center">

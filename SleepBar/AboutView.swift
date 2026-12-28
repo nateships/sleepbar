@@ -9,6 +9,7 @@ import SwiftUI
 import AppKit
 
 struct AboutView: View {
+    @Environment(\.colorScheme) private var scheme
     @ObservedObject private var licenseManager = LicenseManager.shared
     @Environment(\.openWindow) private var openWindow
     @State private var telemetryEnabled: Bool = TelemetryManager.shared.isEnabled
@@ -19,17 +20,12 @@ struct AboutView: View {
     }
 
     var body: some View {
+        let palette = SleepPalette(scheme: scheme)
         VStack(spacing: 20) {
             // Icon
-            Image(systemName: "moon.zzz.fill")
-                .font(.system(size: 60))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [.blue, .cyan],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+            Image(systemName: "moon.stars.fill")
+                .font(.system(size: 46))
+                .foregroundStyle(palette.moon)
                 .padding(.top, 20)
 
             // App Name
@@ -45,13 +41,8 @@ struct AboutView: View {
                 .padding(.horizontal, 30)
 
             // Description
-            VStack(spacing: 8) {
-                Text("A simple and elegant sleep timer")
-                    .font(.body)
-                Text("for macOS")
-                    .font(.body)
-            }
-            .foregroundStyle(.secondary)
+            Text("A sleep timer for your Mac")
+                .foregroundStyle(.secondary)
 
             // Website Link
             Link(destination: URL(string: "https://sleepbar.app")!) {
@@ -61,7 +52,7 @@ struct AboutView: View {
                     Text("sleepbar.app")
                         .font(.body)
                 }
-                .foregroundStyle(.blue)
+                .foregroundStyle(palette.accent)
             }
             .buttonStyle(.plain)
 
@@ -78,7 +69,7 @@ struct AboutView: View {
                     if let email = licenseManager.customerEmail {
                         Text(email)
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                     Button(action: {
                         isDeactivating = true
@@ -101,7 +92,7 @@ struct AboutView: View {
                 } else if licenseManager.isTrialActive {
                     HStack(spacing: 4) {
                         Image(systemName: "clock.fill")
-                            .foregroundStyle(.blue)
+                            .foregroundStyle(palette.accent)
                         Text("Trial: \(licenseManager.daysRemainingInTrial) days left")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -113,11 +104,7 @@ struct AboutView: View {
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
 
-                        Button("Purchase") {
-                            if let url = URL(string: "https://sleepbar.app/purchase") {
-                                NSWorkspace.shared.open(url)
-                            }
-                        }
+                        PurchaseLink()
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                     }
@@ -136,11 +123,7 @@ struct AboutView: View {
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
 
-                        Button("Purchase") {
-                            if let url = URL(string: "https://sleepbar.app/purchase") {
-                                NSWorkspace.shared.open(url)
-                            }
-                        }
+                        PurchaseLink()
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                     }
@@ -156,11 +139,10 @@ struct AboutView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Toggle("", isOn: $telemetryEnabled)
+                    Toggle("Share Analytics", isOn: $telemetryEnabled)
                         .labelsHidden()
                         .toggleStyle(.switch)
                         .controlSize(.small)
-                        .tint(.blue)
                         .onChange(of: telemetryEnabled) { _, newValue in
                             TelemetryManager.shared.isEnabled = newValue
                         }
@@ -168,20 +150,19 @@ struct AboutView: View {
 
                 Text("Anonymous usage data sent via Apple's iCloud (CloudKit). No personal information is collected or linked to your identity.")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 30)
 
-            Spacer()
-
             // Copyright
-            Text("© 2025 Nate O'Farrell")
+            Text("© 2026 Nate O'Farrell")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.bottom, 16)
         }
-        .frame(width: 340, height: 500)
+        .frame(width: 360)
+        .background(palette.background)
         .onAppear {
             activateWindow()
         }

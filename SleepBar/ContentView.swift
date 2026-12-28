@@ -60,7 +60,8 @@ struct ContentView: View {
 
     // Alert time input
     @State private var alertMinutesText: String = "1"
-    @State private var alertMinutes: Int = 1
+    @FocusState private var editingAlert: Bool
+    private var alertMinutes: Int { Int(timerManager.warningThreshold / 60) }
 
     // Mirrors SMAppService status. onAppear reads it because the user can
     // change it in System Settings. The read is an XPC call, so it is not
@@ -85,555 +86,300 @@ struct ContentView: View {
         (minutes: 120, label: "2h")
     ]
 
+    @Environment(\.colorScheme) private var scheme
+    private var palette: SleepPalette { SleepPalette(scheme: scheme) }
+
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 14) {
+            HStack(spacing: 9) {
+                Image(systemName: "moon.stars.fill")
+                    .foregroundStyle(palette.moon)
+                    .font(.title2)
+                Text("SleepBar")
+                    .font(.system(size: 17, weight: .semibold))
+                Spacer()
+                appMenu
+            }
+            Divider()
             if timerManager.isActive {
                 activeTimerView
             } else {
                 timerSelectionView
             }
         }
-        .frame(width: 320)
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.white.opacity(0.2), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.3), radius: 20, x: 0, y: 8)
-        .padding(8)
+        .padding(18)
+        .frame(width: 344)
+        .background(palette.background)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .onAppear {
             selectedSleepMode = timerManager.sleepMode
-            alertMinutes = Int(timerManager.warningThreshold / 60)
             alertMinutesText = String(alertMinutes)
             launchAtLogin = LaunchAtLogin.isEnabled
             showCustomInput = customTimerWasLastUsed
             restoreEmptyCustomInputs()
-            refreshID = UUID() // Refresh target times whenever menu opens
+            refreshID = UUID()
             nowPlaying.refresh()
         }
     }
 
+    private var appMenu: some View {
+        Menu {
+            Toggle("Open at Login", isOn: Binding(
+                get: { launchAtLogin },
+                set: { enabled in
+                    do {
+                        try LaunchAtLogin.setEnabled(enabled)
+                    } catch {
+                        NSLog("Launch at login change failed: \(error.localizedDescription)")
+                    }
+                    launchAtLogin = LaunchAtLogin.isEnabled
+                }
+            ))
+            Button("Check for Updates…") {
+                SparkleHelper.shared.checkForUpdates()
+            }
+            if !licenseManager.isLicensed {
+                Button("Activate License…") { showWindow("license") }
+            }
+            Button("About SleepBar") { showWindow("about") }
+            #if DEBUG
+            Button("Developer Tools") { showWindow("devtools") }
+            #endif
+            Divider()
+            Button("Quit SleepBar") { NSApplication.shared.terminate(nil) }
+        } label: {
+            Label("SleepBar Settings", systemImage: "ellipsis.circle")
+                .labelStyle(.iconOnly)
+                .font(.title3)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Settings, updates and more")
+    }
+
+    private func showWindow(_ id: String) {
+        dismiss()
+        openWindow(id: id)
+    }
+
     private var activeTimerView: some View {
         VStack(spacing: 16) {
-            // Header
-            HStack {
-                Image(systemName: "moon.zzz.fill")
-                    .font(.title2)
-                    .foregroundStyle(.blue)
-
-                Text("SleepBar")
-                    .font(.headline)
-                    .fontWeight(.semibold)
-
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-
-            Divider()
-                .padding(.horizontal, 16)
-
-            // Timer Display
-            VStack(spacing: 8) {
-                Text(timerManager.timeRemainingText)
-                    .font(.system(size: 42, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.primary)
-
-                Text("Sleep at \(timerManager.targetTimeText)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-
-                Label(timerManager.sleepMode.rawValue, systemImage: timerManager.sleepMode == .system ? "power" : "display")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 8)
-
-            Divider()
-                .padding(.horizontal, 16)
-
-            // Quick Extension Buttons
-            VStack(spacing: 8) {
+            TimerReadout()
+                .padding(.vertical, 16)
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Extend Timer")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
                 HStack(spacing: 8) {
-                    Button("+5m") {
-                        timerManager.snoozeTimer(minutes: 5)
+                    ForEach([5, 10, 30, 60], id: \.self) { minutes in
+                        Button(minutes == 60 ? "+1h" : "+\(minutes)m") {
+                            timerManager.snoozeTimer(minutes: minutes)
+                        }
+                        .accessibilityLabel("Extend by \(minutes) minutes")
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
-
-                    Button("+10m") {
-                        timerManager.snoozeTimer(minutes: 10)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
-
-                    Button("+30m") {
-                        timerManager.snoozeTimer(minutes: 30)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
-
-                    Button("+1h") {
-                        timerManager.snoozeTimer(minutes: 60)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
                 }
+                .buttonStyle(SleepButtonStyle())
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-
-            Divider()
-                .padding(.horizontal, 16)
-
-            // Cancel Button
-            Button(action: {
+            Button("Cancel Timer", systemImage: "xmark.circle") {
                 timerManager.cancelTimer()
-            }) {
-                Label("Cancel Timer", systemImage: "xmark.circle.fill")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.red)
-            .controlSize(.large)
-            .padding(.horizontal, 16)
-
-            Divider()
-                .padding(.horizontal, 16)
-
-            // Quit Button
-            Button(action: {
-                NSApplication.shared.terminate(nil)
-            }) {
-                Text("Quit SleepBar")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .tint(.red)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
+            .buttonStyle(SleepButtonStyle(kind: .cancel))
         }
     }
 
     private var timerSelectionView: some View {
-        VStack(spacing: 16) {
-            // Header
-            HStack {
-                Image(systemName: "moon.zzz")
-                    .font(.title2)
-                    .foregroundStyle(.blue)
-
-                Text("SleepBar")
-                    .font(.headline)
-                    .fontWeight(.semibold)
-
-                Spacer()
+        VStack(spacing: 13) {
+            if !showCustomInput {
+                quickTimerOptions
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-
+            Button {
+                showCustomInput.toggle()
+                restoreEmptyCustomInputs()
+            } label: {
+                HStack {
+                    Image(systemName: showCustomInput ? "chevron.left" : "chevron.right")
+                        .font(.caption)
+                    Text(showCustomInput ? "Quick Timers" : "Custom Timer")
+                    Spacer()
+                }
+                .fontWeight(.medium)
+                .frame(height: 24)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showCustomInput {
+                customTimerSection
+            }
             Divider()
-                .padding(.horizontal, 16)
+            HStack {
+                Text("Sleep Mode").fontWeight(.medium)
+                Spacer()
+                Picker("Sleep Mode", selection: $selectedSleepMode) {
+                    ForEach(SleepMode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .controlSize(.regular)
+                .onChange(of: selectedSleepMode) { _, newValue in
+                    timerManager.setSleepMode(newValue)
+                }
+            }
+            Divider()
+            alertSettings
+            if !licenseManager.isLicensed {
+                trialBanner
+            }
+        }
+    }
 
-            // Quick Timer Buttons
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+    private var quickTimerOptions: some View {
+        VStack(spacing: 9) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 9), GridItem(.flexible())], spacing: 9) {
                 ForEach(quickTimers, id: \.minutes) { option in
-                    Button(action: {
-                        if licenseManager.canUseApp {
-                            customTimerWasLastUsed = false
-                            timerManager.startTimer(minutes: option.minutes)
-                        } else {
-                            openWindow(id: "license")
-                        }
-                    }) {
-                        VStack(spacing: 4) {
-                            Image(systemName: licenseManager.canUseApp ? "clock.fill" : "lock.fill")
-                                .font(.title3)
+                    Button {
+                        guard licenseManager.canUseApp else { return showWindow("license") }
+                        customTimerWasLastUsed = false
+                        timerManager.startTimer(minutes: option.minutes)
+                    } label: {
+                        VStack(spacing: 3) {
+                            Image(systemName: licenseManager.canUseApp ? "clock" : "lock.fill")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundStyle(palette.accent)
                             Text(option.label)
-                                .font(.callout)
-                                .fontWeight(.semibold)
+                                .font(.system(size: 17, weight: .semibold))
                             if licenseManager.canUseApp {
                                 Text(targetTimeForMinutes(option.minutes))
-                                    .font(.caption2)
+                                    .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
                         }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 70)
-                        .background(licenseManager.canUseApp ? Color.blue.opacity(0.15) : Color.gray.opacity(0.15))
-                        .foregroundStyle(licenseManager.canUseApp ? .blue : .secondary)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .frame(height: 77)
                     }
-                    .buttonStyle(.plain)
+                    .accessibilityLabel("Sleep in \(option.minutes) minutes")
                 }
             }
-            .padding(.horizontal, 16)
-            .id(refreshID) // Force refresh when refreshID changes
+            .id(refreshID)
 
-            // Sleep when the current Now Playing item ends
             if let item = nowPlaying.item {
-                Button(action: {
-                    if licenseManager.canUseApp {
-                        customTimerWasLastUsed = false
-                        timerManager.startTimer(until: item.endDate)
-                    } else {
-                        openWindow(id: "license")
-                    }
-                }) {
+                Button {
+                    guard licenseManager.canUseApp else { return showWindow("license") }
+                    customTimerWasLastUsed = false
+                    timerManager.startTimer(until: item.endDate)
+                } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: licenseManager.canUseApp ? "play.rectangle.fill" : "lock.fill")
-                            .font(.title3)
+                        Image(systemName: licenseManager.canUseApp ? "waveform" : "lock.fill")
+                            .font(.title2)
+                            .foregroundStyle(palette.accent)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("When media ends")
-                                .font(.callout)
-                                .fontWeight(.semibold)
-                            Text([item.title, item.appName]
-                                .compactMap { $0 }
-                                .joined(separator: " \u{00B7} "))
-                                .font(.caption2)
+                            Text([item.title, item.appName].compactMap { $0 }.joined(separator: " · "))
+                                .font(.caption)
+                                .fontWeight(.regular)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
-                        Spacer(minLength: 12)
+                        Spacer(minLength: 4)
                         if licenseManager.canUseApp {
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text(compactDuration(item.endDate.timeIntervalSinceNow))
-                                    .font(.callout)
-                                    .fontWeight(.semibold)
                                 Text(SleepTimerManager.timeFormatter.string(from: item.endDate))
-                                    .font(.caption2)
+                                    .font(.caption)
+                                    .fontWeight(.regular)
                                     .foregroundStyle(.secondary)
                             }
                             .fixedSize()
                         }
                     }
                     .padding(.horizontal, 12)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .background(licenseManager.canUseApp ? Color.blue.opacity(0.15) : Color.gray.opacity(0.15))
-                    .foregroundStyle(licenseManager.canUseApp ? .blue : .secondary)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-            }
-
-            // Custom Timer Toggle
-            Button(action: {
-                withAnimation(.spring(response: 0.3)) {
-                    showCustomInput.toggle()
-                }
-            }) {
-                HStack {
-                    Image(systemName: showCustomInput ? "chevron.down" : "chevron.right")
-                        .font(.caption)
-                    Text(showCustomInput ? "Hide Custom" : "Custom Timer")
-                        .fontWeight(.medium)
-                    Spacer()
-                }
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-            }
-            .buttonStyle(.plain)
-
-            // Custom Timer Input (expandable)
-            if showCustomInput {
-                customTimerSection
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-
-            Divider()
-                .padding(.horizontal, 16)
-
-            // Sleep Mode Picker
-            VStack(spacing: 6) {
-                Text("Sleep Mode")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-
-                Picker("", selection: $selectedSleepMode) {
-                    ForEach(SleepMode.allCases, id: \.self) { mode in
-                        Text(mode.rawValue).tag(mode)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .onChange(of: selectedSleepMode) { oldValue, newValue in
-                    timerManager.setSleepMode(newValue)
+                    .frame(height: 54)
                 }
             }
+        }
+        .buttonStyle(SleepButtonStyle())
+    }
 
-            Divider()
-                .padding(.horizontal, 16)
-
-            // Pre-Sleep Alert Settings
-            VStack(spacing: 10) {
-                // Toggle with label
-                SettingsToggleRow(
-                    title: "Pre-Sleep Alert",
-                    caption: "Show warning before sleep",
-                    isOn: Binding(
-                        get: { timerManager.warningEnabled },
-                        set: { timerManager.setWarningEnabled($0) }
-                    )
-                )
-
-                // Alert time input (only visible when enabled)
-                if timerManager.warningEnabled {
-                    VStack(spacing: 6) {
-                        HStack(spacing: 12) {
-                            Text("Alert")
-                                .font(.caption)
-                                .foregroundStyle(timerManager.isAlertTimeInvalid ? .red : .secondary)
-
-                            HStack(spacing: 0) {
-                                // Text field
-                                TextField("1", text: $alertMinutesText)
-                                    .textFieldStyle(.plain)
-                                    .multilineTextAlignment(.center)
-                                    .font(.system(size: 14, weight: .medium))
-                                    .frame(width: 45, height: 26)
-                                    .background(timerManager.isAlertTimeInvalid ? Color.red.opacity(0.1) : Color.blue.opacity(0.1))
-                                    .onChange(of: alertMinutesText) { _, newValue in
-                                        let filtered = filterNumeric(newValue, max: 60)
-                                        alertMinutesText = filtered
-                                        if let minutes = Int(filtered), minutes > 0 {
-                                            alertMinutes = minutes
-                                            timerManager.setWarningThreshold(seconds: TimeInterval(minutes * 60))
-                                            // Clear error when user changes the value
-                                            timerManager.isAlertTimeInvalid = false
-                                        }
-                                    }
-
-                                // Stepper buttons
-                                VStack(spacing: 0) {
-                                    Button(action: {
-                                        if alertMinutes < 60 {
-                                            alertMinutes += 1
-                                            alertMinutesText = String(alertMinutes)
-                                            timerManager.setWarningThreshold(seconds: TimeInterval(alertMinutes * 60))
-                                            // Clear error when user changes the value
-                                            timerManager.isAlertTimeInvalid = false
-                                        }
-                                    }) {
-                                        Image(systemName: "chevron.up")
-                                            .font(.system(size: 8, weight: .bold))
-                                            .frame(width: 20, height: 13)
-                                            .contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(.plain)
-                                    .background(timerManager.isAlertTimeInvalid ? Color.red.opacity(0.15) : Color.blue.opacity(0.15))
-
-                                    Button(action: {
-                                        if alertMinutes > 1 {
-                                            alertMinutes -= 1
-                                            alertMinutesText = String(alertMinutes)
-                                            timerManager.setWarningThreshold(seconds: TimeInterval(alertMinutes * 60))
-                                            // Clear error when user changes the value
-                                            timerManager.isAlertTimeInvalid = false
-                                        }
-                                    }) {
-                                        Image(systemName: "chevron.down")
-                                            .font(.system(size: 8, weight: .bold))
-                                            .frame(width: 20, height: 13)
-                                            .contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(.plain)
-                                    .background(timerManager.isAlertTimeInvalid ? Color.red.opacity(0.15) : Color.blue.opacity(0.15))
-                                }
+    private var alertSettings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Pre-Sleep Alert").fontWeight(.medium)
+                Spacer()
+                Toggle("Pre-Sleep Alert", isOn: Binding(
+                    get: { timerManager.warningEnabled },
+                    set: { timerManager.setWarningEnabled($0) }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+            }
+            if timerManager.warningEnabled {
+                HStack(spacing: 6) {
+                    TextField("1", text: $alertMinutesText)
+                        .accessibilityLabel("Minutes before sleep")
+                        .multilineTextAlignment(.center)
+                        .frame(width: 40)
+                        .onChange(of: alertMinutesText) { _, newValue in
+                            let filtered = filterNumeric(newValue, max: 60)
+                            alertMinutesText = filtered
+                            if let minutes = Int(filtered), minutes > 0 {
+                                timerManager.setWarningThreshold(seconds: TimeInterval(minutes * 60))
+                                timerManager.isAlertTimeInvalid = false
                             }
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .stroke(timerManager.isAlertTimeInvalid ? Color.red.opacity(0.4) : Color.blue.opacity(0.2), lineWidth: 1)
-                            )
-
-                            Text(alertMinutes == 1 ? "minute before sleeping" : "minutes before sleeping")
-                                .font(.caption)
-                                .foregroundStyle(timerManager.isAlertTimeInvalid ? .red : .secondary)
-
-                            Spacer()
                         }
-
-                        // Error message
-                        if timerManager.isAlertTimeInvalid {
-                            HStack(spacing: 4) {
-                                Image(systemName: "exclamationmark.triangle.fill")
-                                    .font(.caption2)
-                                Text("Alert time must be less than timer duration")
-                                    .font(.caption2)
-                                Spacer()
-                            }
-                            .foregroundStyle(.red)
+                        .focused($editingAlert)
+                        .onSubmit { editingAlert = false }
+                        .onChange(of: editingAlert) { _, editing in
+                            if !editing { alertMinutesText = String(alertMinutes) }
                         }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 4)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-            }
-            .padding(.vertical, 4)
-
-            Divider()
-                .padding(.horizontal, 16)
-
-            // Open at Login
-            SettingsToggleRow(
-                title: "Open at Login",
-                caption: "Start SleepBar when you log in",
-                isOn: Binding(
-                    get: { launchAtLogin },
-                    set: { enabled in
-                        do {
-                            try LaunchAtLogin.setEnabled(enabled)
-                        } catch {
-                            NSLog("Launch at login change failed: \(error.localizedDescription)")
-                        }
-                        launchAtLogin = LaunchAtLogin.isEnabled
-                    }
-                )
-            )
-            .padding(.vertical, 4)
-
-            Divider()
-                .padding(.horizontal, 16)
-
-            // License Status Banner
-            if licenseManager.isTrialActive {
-                HStack {
-                    Text("Trial: \(licenseManager.daysRemainingInTrial) days left")
+                    Stepper("Alert minutes", value: Binding(
+                        get: { alertMinutes },
+                        set: { alertMinutesText = String($0) }
+                    ), in: 1...60)
+                    .labelsHidden()
+                    Text(alertMinutes == 1 ? "minute before sleep" : "minutes before sleep")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Activate") {
-                        openWindow(id: "license")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.blue.opacity(0.1))
-            } else if !licenseManager.isLicensed {
-                HStack {
-                    Text("Trial expired - Activate to continue")
+                if timerManager.isAlertTimeInvalid {
+                    Label("Set the alert shorter than the timer.", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(.red)
-                    Spacer()
-                    Button("Activate") {
-                        openWindow(id: "license")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                    .tint(.red)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.red.opacity(0.1))
             }
-
-            // App Menu Section
-            VStack(spacing: 4) {
-                Button(action: {
-                    SparkleHelper.shared.checkForUpdates()
-                }) {
-                    HStack {
-                        Image(systemName: "arrow.down.circle")
-                        Text("Check for Updates")
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
-
-                if !licenseManager.isLicensed {
-                    Button(action: {
-                        dismiss()
-                        openWindow(id: "license")
-                    }) {
-                        HStack {
-                            Image(systemName: "key.fill")
-                            Text("Activate License")
-                            Spacer()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
-                }
-
-                Button(action: {
-                    dismiss()
-                    openWindow(id: "about")
-                }) {
-                    HStack {
-                        Image(systemName: "info.circle")
-                        Text("About SleepBar")
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
-            }
-
-            Divider()
-                .padding(.horizontal, 16)
-
-            #if DEBUG
-            // Dev Tools Button
-            Button(action: {
-                openWindow(id: "devtools")
-            }) {
-                HStack {
-                    Image(systemName: "hammer.fill")
-                    Text("Developer Tools")
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .tint(.purple)
-            .padding(.horizontal, 16)
-            .padding(.top, 4)
-            #endif
-
-            // Quit Button
-            Button(action: {
-                NSApplication.shared.terminate(nil)
-            }) {
-                Text("Quit SleepBar")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .tint(.red)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
         }
+    }
+
+    private var trialBanner: some View {
+        HStack {
+            if licenseManager.isTrialActive {
+                let days = licenseManager.daysRemainingInTrial
+                Text(days == 1 ? "1 day left in trial" : "\(days) days left in trial")
+            } else {
+                Text("Trial expired")
+            }
+            Spacer()
+            Button("Activate") { showWindow("license") }
+            PurchaseLink()
+                .foregroundStyle(palette.accent)
+                .fontWeight(.semibold)
+        }
+        .font(.caption)
+        .controlSize(.small)
+        .padding(10)
+        .background(palette.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private var customTimerSection: some View {
         VStack(spacing: 12) {
             // Mode Selector
-            Picker("", selection: $customMode) {
+            Picker("Timer type", selection: $customMode) {
                 ForEach(CustomTimerMode.allCases, id: \.self) { mode in
                     Text(mode.rawValue).tag(mode)
                 }
             }
+            .labelsHidden()
             .pickerStyle(.segmented)
 
             Divider()
@@ -655,14 +401,13 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(SleepButtonStyle(kind: .primary))
             .controlSize(.regular)
             .disabled(!isCustomTimerValid)
         }
         .padding(16)
         .background(Color.secondary.opacity(0.05))
         .clipShape(RoundedRectangle(cornerRadius: 10))
-        .padding(.horizontal, 16)
         .id(refreshID) // Force refresh when refreshID changes
     }
 
@@ -671,11 +416,12 @@ struct ContentView: View {
             HStack(spacing: 12) {
                 VStack(spacing: 4) {
                     TextField("0", text: $hoursText)
+                        .accessibilityLabel("Hours")
                         .textFieldStyle(.plain)
                         .multilineTextAlignment(.center)
                         .font(.system(size: 24, weight: .semibold, design: .rounded))
                         .frame(width: 70, height: 50)
-                        .background(Color.blue.opacity(0.1))
+                        .background(palette.accent.opacity(0.12))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                         .onChange(of: hoursText) { _, newValue in
                             hoursText = filterNumeric(newValue, max: 23)
@@ -691,11 +437,12 @@ struct ContentView: View {
 
                 VStack(spacing: 4) {
                     TextField("15", text: $minutesText)
+                        .accessibilityLabel("Minutes")
                         .textFieldStyle(.plain)
                         .multilineTextAlignment(.center)
                         .font(.system(size: 24, weight: .semibold, design: .rounded))
                         .frame(width: 70, height: 50)
-                        .background(Color.blue.opacity(0.1))
+                        .background(palette.accent.opacity(0.12))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                         .onChange(of: minutesText) { _, newValue in
                             minutesText = filterNumeric(newValue, max: 59)
@@ -725,11 +472,12 @@ struct ContentView: View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
                 TextField("10", text: $hourText)
+                    .accessibilityLabel("Hour")
                     .textFieldStyle(.plain)
                     .multilineTextAlignment(.center)
                     .font(.system(size: 32, weight: .bold, design: .rounded))
                     .frame(width: 70, height: 60)
-                    .background(Color.blue.opacity(0.1))
+                    .background(palette.accent.opacity(0.12))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .onChange(of: hourText) { _, newValue in
                         hourText = filterHour(newValue)
@@ -740,22 +488,24 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
 
                 TextField("00", text: $minuteText)
+                    .accessibilityLabel("Minute")
                     .textFieldStyle(.plain)
                     .multilineTextAlignment(.center)
                     .font(.system(size: 32, weight: .bold, design: .rounded))
                     .frame(width: 70, height: 60)
-                    .background(Color.blue.opacity(0.1))
+                    .background(palette.accent.opacity(0.12))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .onChange(of: minuteText) { _, newValue in
                         minuteText = filterMinute(newValue)
                     }
 
-                Picker("", selection: $isPM) {
+                Picker("Time of day", selection: $isPM) {
                     Text("AM").tag(false)
                     Text("PM").tag(true)
                 }
+                .labelsHidden()
                 .pickerStyle(.segmented)
-                .frame(width: 90)
+                .frame(width: 84)
             }
             .frame(maxWidth: .infinity)
         }
@@ -775,7 +525,7 @@ struct ContentView: View {
 
     private func startCustomTimer() {
         guard licenseManager.canUseApp else {
-            openWindow(id: "license")
+            showWindow("license")
             return
         }
 
@@ -844,33 +594,6 @@ struct ContentView: View {
         }
         if hourText.isEmpty { hourText = "10" }
         if minuteText.isEmpty { minuteText = "00" }
-    }
-}
-
-// A label with a caption on the left and a switch on the right.
-private struct SettingsToggleRow: View {
-    let title: String
-    let caption: String
-    let isOn: Binding<Bool>
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                Text(caption)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            Toggle("", isOn: isOn)
-                .labelsHidden()
-                .toggleStyle(.switch)
-        }
-        .padding(.horizontal, 16)
     }
 }
 
