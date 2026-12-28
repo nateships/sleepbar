@@ -1,7 +1,7 @@
 [tools]
 gh = "2.108.0"
 xcbeautify = "3.2.1"
-hk = "2.18.0"         # git hooks (hk.pkl), also run in CI
+hk = "2.19.0"         # git hooks (hk.pkl), also run in CI
 arbitre = "3.1.0"     # workflow correctness, security and policy
 
 [env]
