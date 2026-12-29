@@ -5,7 +5,8 @@ https://www.sleepbar.app/* https://sleepbar.app/:splat 301
 # /download /index.html#download 302
 
 # The Sparkle feed and the changelog live on GitHub. The app polls
-# sleepbar.app/appcast.xml, so this path must keep working.
+# sleepbar.nateships.dev/appcast.xml. Version 1.5.0 and earlier poll
+# sleepbar.app/appcast.xml. This path must keep working on both domains.
 /appcast.xml https://github.com/nateships/sleepbar/releases/latest/download/appcast.xml 302
 /CHANGELOG.md https://raw.githubusercontent.com/nateships/sleepbar/main/CHANGELOG.md 302
 

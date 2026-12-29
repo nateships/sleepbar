@@ -4,7 +4,7 @@
 # draft GitHub release with the changelog as notes. The tag push runs this
 # workflow, which builds, signs, and notarizes the DMG, attaches it and
 # appcast.xml to that draft, and publishes the release. "latest" and the
-# Sparkle feed (sleepbar.app/appcast.xml redirects to the latest release's
+# Sparkle feed (sleepbar.nateships.dev/appcast.xml redirects to the latest release's
 # appcast.xml) move to the new version only at that point.
 #
 # A manual run defaults to a dry run: build, sign, notarize, upload the DMG as
