@@ -16,6 +16,8 @@ enum SleepMode: String, CaseIterable {
 }
 
 class SleepTimerManager: ObservableObject {
+    static let shared = SleepTimerManager()
+
     @Published var isActive = false
     @Published var timeRemaining: TimeInterval = 0
     @Published var timeRemainingText = ""
@@ -27,9 +29,18 @@ class SleepTimerManager: ObservableObject {
     private var timer: Timer?
     var endDate: Date?
     private var hasShownWarning = false
+    private var asleepAtLastTick: TimeInterval = 0
 
     /// Tests set this to observe timer expiry without putting the Mac to sleep.
     var sleepAction: ((SleepMode) -> Void)?
+
+    /// Total time the Mac has spent asleep since it started. Tests replace it.
+    var asleepClock: () -> TimeInterval = {
+        // The first clock counts while the Mac sleeps, the second does not.
+        let sinceBoot = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
+        let awake = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+        return (Double(sinceBoot) - Double(awake)) / 1_000_000_000
+    }
 
     let defaults: UserDefaults
     private let warningThresholdKey = "warningThreshold"
@@ -101,8 +112,16 @@ class SleepTimerManager: ObservableObject {
         beginTimer(endDate: targetDate, duration: duration)
     }
 
-    private func beginTimer(endDate newEndDate: Date, duration: TimeInterval) {
-        if warningEnabled && warningThreshold >= duration {
+    /// Starts the countdown of the bedtime schedule. Nobody is there to correct
+    /// an alert that is longer than the timer, so the alert shows at once instead.
+    func startScheduledTimer(until bedtime: Date) {
+        let duration = bedtime.timeIntervalSinceNow
+        guard duration > 0 else { return }
+        beginTimer(endDate: bedtime, duration: duration, requiresAlertFits: false)
+    }
+
+    private func beginTimer(endDate newEndDate: Date, duration: TimeInterval, requiresAlertFits: Bool = true) {
+        if requiresAlertFits && warningEnabled && warningThreshold >= duration {
             isAlertTimeInvalid = true
             return
         }
@@ -112,6 +131,7 @@ class SleepTimerManager: ObservableObject {
         timeRemaining = duration
         isActive = true
         hasShownWarning = false
+        asleepAtLastTick = asleepClock()
 
         TelemetryManager.shared.track("timer_start", metadata: [
             "duration": duration,
@@ -157,10 +177,19 @@ class SleepTimerManager: ObservableObject {
         }
 
         let remaining = endDate.timeIntervalSinceNow
+        let asleep = asleepClock()
+        let sleptSinceLastTick = asleep - asleepAtLastTick > 1
+        asleepAtLastTick = asleep
 
         if remaining <= 0 {
             cancelTimer(userInitiated: false)
-            executeSleep()
+            // The Mac was already asleep at the end time and someone has just
+            // woken it. Do not send it back to sleep.
+            if sleptSinceLastTick {
+                SleepWarningWindow.shared.hide()
+            } else {
+                executeSleep()
+            }
         } else {
             timeRemaining = remaining
             timeRemainingText = formatTimeRemaining(remaining)

@@ -37,6 +37,7 @@ SleepBar is a menu bar app that puts your Mac to sleep after a duration or at a 
 - **Quick Timers**: Preset options for 15, 30, 60, and 120 minutes
 - **Custom Duration**: Set any duration with hours and minutes
 - **Specific Time**: Schedule sleep for an exact time
+- **Bedtime Schedule**: Pick nights and a bedtime, and SleepBar starts the countdown for you. SleepBar must be running. If the Mac is already asleep at bedtime, that night is skipped.
 - **When Media Ends**: Set a timer using the remaining time reported by a compatible player. Reset it if you pause, seek or change playback speed.
 - **Sleep Modes**: Choose system sleep or display-only sleep
 - **Pre-Sleep Warning**: Configurable alert before sleep, with snooze and Sleep Now

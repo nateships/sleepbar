@@ -124,17 +124,7 @@ struct ContentView: View {
 
     private var appMenu: some View {
         Menu {
-            Toggle("Open at Login", isOn: Binding(
-                get: { launchAtLogin },
-                set: { enabled in
-                    do {
-                        try LaunchAtLogin.setEnabled(enabled)
-                    } catch {
-                        NSLog("Launch at login change failed: \(error.localizedDescription)")
-                    }
-                    launchAtLogin = LaunchAtLogin.isEnabled
-                }
-            ))
+            Toggle("Open at Login", isOn: openAtLogin)
             Button("Check for Updates…") {
                 SparkleHelper.shared.checkForUpdates()
             }
@@ -156,6 +146,20 @@ struct ContentView: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Settings, updates and more")
+    }
+
+    private var openAtLogin: Binding<Bool> {
+        Binding(
+            get: { launchAtLogin },
+            set: { enabled in
+                do {
+                    try LaunchAtLogin.setEnabled(enabled)
+                } catch {
+                    NSLog("Launch at login change failed: \(error.localizedDescription)")
+                }
+                launchAtLogin = LaunchAtLogin.isEnabled
+            }
+        )
     }
 
     private func showWindow(_ id: String) {
@@ -211,6 +215,8 @@ struct ContentView: View {
             if showCustomInput {
                 customTimerSection
             }
+            Divider()
+            ScheduleSection(openAtLogin: openAtLogin) { showWindow("license") }
             Divider()
             HStack {
                 Text("Sleep Mode").fontWeight(.medium)
@@ -600,4 +606,5 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environmentObject(SleepTimerManager())
+        .environmentObject(SleepScheduler(timerManager: SleepTimerManager()))
 }

@@ -9,16 +9,20 @@ import SwiftUI
 
 @main
 struct SleepBarApp: App {
-    @StateObject private var timerManager = SleepTimerManager()
+    @StateObject private var timerManager = SleepTimerManager.shared
+    @StateObject private var scheduler = SleepScheduler.shared
 
     init() {
         TelemetryManager.shared.track("app_launch")
+        // Start the schedule now. SwiftUI can wait until the menu first opens.
+        _ = SleepScheduler.shared
     }
 
     var body: some Scene {
         MenuBarExtra {
             ContentView()
                 .environmentObject(timerManager)
+                .environmentObject(scheduler)
         } label: {
             MenuBarLabel()
                 .environmentObject(timerManager)
