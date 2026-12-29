@@ -131,6 +131,10 @@ class SleepTimerManager: ObservableObject {
         }
 
         isAlertTimeInvalid = false
+        // A shortcut can replace a timer while its alert is open. Only a running
+        // timer has an alert. Do not touch the window otherwise: the schedule can
+        // start a timer during launch, before AppKit is ready to create a window.
+        if isActive { SleepWarningWindow.shared.hide() }
         endDate = newEndDate
         timeRemaining = duration
         isActive = true
@@ -232,7 +236,9 @@ class SleepTimerManager: ObservableObject {
             "warningThreshold": warningThreshold
         ])
         DispatchQueue.main.async { [weak self] in
-            guard let self, self.isActive else { return }
+            // A shortcut can replace the timer before this runs. The new timer has
+            // not reached its alert yet, so hasShownWarning is false again.
+            guard let self, self.isActive, self.hasShownWarning else { return }
 
             SleepWarningWindow.shared.show(
                 timerManager: self,
