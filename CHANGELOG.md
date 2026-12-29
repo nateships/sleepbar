@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.0](https://github.com/nateships/sleepbar/compare/v1.4.0...v1.5.0) (2026-12-29)
+
+
+### Features
+
+* redesign SleepBar’s menu bar controls and website ([#58](https://github.com/nateships/sleepbar/issues/58)) ([75db9e4](https://github.com/nateships/sleepbar/commit/75db9e4964ccd7ccd8a951ee6d846b82eb98f152))
+
+
+### Bug Fixes
+
+* **deps:** update dependency sparkle-project/sparkle to v2.11.0 ([#49](https://github.com/nateships/sleepbar/issues/49)) ([d4e99c3](https://github.com/nateships/sleepbar/commit/d4e99c30a5f8d978e590618538b6d11c27caa19f))
+* **deps:** update dependency sparkle-project/sparkle to v2.11.1 ([#56](https://github.com/nateships/sleepbar/issues/56)) ([b874c84](https://github.com/nateships/sleepbar/commit/b874c848027a4d012e42798b20a899af465c92cb))
+
 ## [1.4.0](https://github.com/nateships/sleepbar/compare/v1.3.1...v1.4.0) (2026-11-18)
 
 
