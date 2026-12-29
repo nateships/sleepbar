@@ -27,8 +27,10 @@ class SleepTimerManager: ObservableObject {
     @Published var isAlertTimeInvalid: Bool = false // Tracks if alert time exceeds timer duration
 
     private var timer: Timer?
-    var endDate: Date?
+    @Published var endDate: Date?
     private var hasShownWarning = false
+    /// After a snooze inside the alert time, the alert comes back with this much time left.
+    private var snoozedAlertTime: TimeInterval?
     private var asleepAtLastTick: TimeInterval = 0
 
     /// Tests set this to observe timer expiry without putting the Mac to sleep.
@@ -131,6 +133,7 @@ class SleepTimerManager: ObservableObject {
         timeRemaining = duration
         isActive = true
         hasShownWarning = false
+        snoozedAlertTime = nil
         asleepAtLastTick = asleepClock()
 
         TelemetryManager.shared.track("timer_start", metadata: [
@@ -160,6 +163,8 @@ class SleepTimerManager: ObservableObject {
         timeRemainingText = ""
         endDate = nil
         hasShownWarning = false
+        // The menu can cancel the timer while the alert is open.
+        SleepWarningWindow.shared.hide()
     }
 
     func snoozeTimer(minutes: Int) {
@@ -167,6 +172,12 @@ class SleepTimerManager: ObservableObject {
         let newEndDate = currentEndDate.addingTimeInterval(TimeInterval(minutes * 60))
         endDate = newEndDate
         hasShownWarning = false
+        // With less time left than the alert time, the alert would come straight
+        // back. Show it again when the added minutes are over, and at least a
+        // minute before the end.
+        snoozedAlertTime = newEndDate.timeIntervalSinceNow > warningThreshold
+            ? nil : max(currentEndDate.timeIntervalSinceNow, 60)
+        SleepWarningWindow.shared.hide()
         TelemetryManager.shared.track("snooze", metadata: ["minutes": minutes])
     }
 
@@ -185,9 +196,7 @@ class SleepTimerManager: ObservableObject {
             cancelTimer(userInitiated: false)
             // The Mac was already asleep at the end time and someone has just
             // woken it. Do not send it back to sleep.
-            if sleptSinceLastTick {
-                SleepWarningWindow.shared.hide()
-            } else {
+            if !sleptSinceLastTick {
                 executeSleep()
             }
         } else {
@@ -195,7 +204,7 @@ class SleepTimerManager: ObservableObject {
             timeRemainingText = formatTimeRemaining(remaining)
 
             // Show warning if enabled and threshold reached
-            if warningEnabled && !hasShownWarning && remaining <= warningThreshold {
+            if warningEnabled && !hasShownWarning && remaining <= (snoozedAlertTime ?? warningThreshold) {
                 hasShownWarning = true
                 showWarningWindow()
             }
@@ -207,7 +216,7 @@ class SleepTimerManager: ObservableObject {
             "warningThreshold": warningThreshold
         ])
         DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
+            guard let self, self.isActive else { return }
 
             SleepWarningWindow.shared.show(
                 timerManager: self,

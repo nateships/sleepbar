@@ -9,15 +9,12 @@ import SwiftUI
 struct ScheduleSection: View {
     @EnvironmentObject private var scheduler: SleepScheduler
     @ObservedObject private var licenseManager = LicenseManager.shared
-    @Environment(\.colorScheme) private var scheme
     @Binding var openAtLogin: Bool
     let showLicense: () -> Void
 
     @State private var isEditing = false
     // Edits apply on Save. A half-typed time must not start a countdown.
     @State private var draft = SleepSchedule()
-
-    private var palette: SleepPalette { SleepPalette(scheme: scheme) }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -30,7 +27,7 @@ struct ScheduleSection: View {
                         .font(.caption)
                     Text("Bedtime Schedule")
                     Spacer()
-                    Text(scheduler.schedule.isEnabled ? nextBedtimeText(scheduler.schedule) : "Off")
+                    Text(status)
                         .font(.caption)
                         .fontWeight(.regular)
                         .foregroundStyle(.secondary)
@@ -44,6 +41,12 @@ struct ScheduleSection: View {
                 editor
             }
         }
+    }
+
+    private var status: String {
+        guard scheduler.schedule.isEnabled else { return "Off" }
+        // Without a license or a trial the schedule does not run. Do not promise a bedtime.
+        return licenseManager.canUseApp ? nextBedtimeText(scheduler.schedule) : "Locked"
     }
 
     private var editor: some View {
@@ -129,7 +132,10 @@ struct ScheduleSection: View {
 
     /// For example "Mon 11:00 PM". Shows which day an early morning bedtime falls on.
     private func nextBedtimeText(_ schedule: SleepSchedule) -> String {
-        guard let next = schedule.nextBedtime(after: Date()) else { return "" }
-        return next.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        guard let next = scheduler.upcomingBedtime(of: schedule) else { return "" }
+        let style = Date.FormatStyle.dateTime.weekday(.abbreviated).hour().minute()
+        // A week ahead, the weekday alone would read as today.
+        let isNextWeek = next.timeIntervalSinceNow > 6 * 86_400
+        return next.formatted(isNextWeek ? style.month(.abbreviated).day() : style)
     }
 }

@@ -605,6 +605,6 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environmentObject(SleepTimerManager())
-        .environmentObject(SleepScheduler(timerManager: SleepTimerManager()))
+        .environmentObject(SleepTimerManager.shared)
+        .environmentObject(SleepScheduler.shared)
 }

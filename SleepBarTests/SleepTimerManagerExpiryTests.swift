@@ -173,6 +173,43 @@ final class SleepTimerManagerExpiryTests: XCTestCase {
         SleepWarningWindow.shared.hide()
     }
 
+    // MARK: - Alert
+
+    /// Starts a countdown that is shorter than its alert, so that the alert opens at once.
+    private func startWithOpenAlert() {
+        manager.setWarningThreshold(seconds: 600)
+        manager.startScheduledTimer(until: Date().addingTimeInterval(240))
+        waitForTicks(seconds: 0.1)
+        XCTAssertTrue(SleepWarningWindow.shared.isVisible)
+    }
+
+    private func waitForTicks(seconds: TimeInterval) {
+        let idle = expectation(description: "wait for the next ticks")
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { idle.fulfill() }
+        wait(for: [idle], timeout: seconds + 3)
+    }
+
+    func testSnoozeInsideTheAlertTime_waitsBeforeTheNextAlert() {
+        startWithOpenAlert()
+
+        // Nine minutes are left now, still less than the alert time.
+        manager.snoozeTimer(minutes: 5)
+        XCTAssertFalse(SleepWarningWindow.shared.isVisible)
+        waitForTicks(seconds: 2)
+        XCTAssertFalse(SleepWarningWindow.shared.isVisible)
+
+        // The five minutes are over.
+        manager.endDate = Date().addingTimeInterval(238)
+        waitForTicks(seconds: 2)
+        XCTAssertTrue(SleepWarningWindow.shared.isVisible)
+    }
+
+    func testCancel_closesTheAlert() {
+        startWithOpenAlert()
+        manager.cancelTimer()
+        XCTAssertFalse(SleepWarningWindow.shared.isVisible)
+    }
+
     // MARK: - Sleep Now
 
     func testExecuteSleep_usesCurrentModeAndHidesNothingElse() {

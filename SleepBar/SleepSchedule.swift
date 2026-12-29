@@ -50,7 +50,7 @@ final class SleepScheduler: ObservableObject {
     private let canUseApp: () -> Bool
     private let defaults: UserDefaults
     private var pollTimer: Timer?
-    private var timerEnded: AnyCancellable?
+    private var endDateChanged: AnyCancellable?
 
     /// The bedtime of the countdown that the schedule started and that still runs.
     private var runningBedtime: Date?
@@ -61,6 +61,13 @@ final class SleepScheduler: ObservableObject {
         set { defaults.set(newValue, forKey: "handledBedtime") }
     }
 
+    /// The new end time of tonight's countdown after the user extended it.
+    /// Stored, so that a relaunch keeps the extra time.
+    private var extendedEnd: Date? {
+        get { defaults.object(forKey: "extendedBedtimeEnd") as? Date }
+        set { defaults.set(newValue, forKey: "extendedBedtimeEnd") }
+    }
+
     init(timerManager: SleepTimerManager,
          canUseApp: @escaping () -> Bool = { LicenseManager.shared.canUseApp }) {
         self.timerManager = timerManager
@@ -69,18 +76,29 @@ final class SleepScheduler: ObservableObject {
         schedule = timerManager.defaults.data(forKey: "sleepSchedule")
             .flatMap { try? JSONDecoder().decode(SleepSchedule.self, from: $0) } ?? SleepSchedule()
 
-        timerEnded = timerManager.$isActive
-            .filter { !$0 }
-            .sink { [weak self] _ in
+        endDateChanged = timerManager.$endDate
+            .sink { [weak self] end in
                 guard let self, let bedtime = self.runningBedtime else { return }
                 self.handledBedtime = bedtime
-                self.runningBedtime = nil
+                self.extendedEnd = end
+                if end == nil { self.runningBedtime = nil }
             }
+        resumeExtendedCountdown()
         updatePolling()
     }
 
     nonisolated deinit {
         pollTimer?.invalidate()
+    }
+
+    private func resumeExtendedCountdown() {
+        guard let end = extendedEnd else { return }
+        guard schedule.isEnabled, canUseApp(), end.timeIntervalSinceNow >= Self.minimumNotice else {
+            extendedEnd = nil
+            return
+        }
+        timerManager.startScheduledTimer(until: end)
+        runningBedtime = handledBedtime
     }
 
     func save(_ newSchedule: SleepSchedule) {
@@ -92,6 +110,15 @@ final class SleepScheduler: ObservableObject {
     /// How long before bedtime the countdown starts.
     var lead: TimeInterval {
         max(Self.countdownLead, timerManager.warningEnabled ? timerManager.warningThreshold : 0)
+    }
+
+    /// The next bedtime that `schedule` still acts on. Skips tonight when the user
+    /// cancelled its countdown or chose a timer instead.
+    func upcomingBedtime(of schedule: SleepSchedule, after now: Date = Date(),
+                         calendar: Calendar = .current) -> Date? {
+        let next = schedule.nextBedtime(after: now, calendar: calendar)
+        guard let next, next == handledBedtime else { return next }
+        return schedule.nextBedtime(after: next, calendar: calendar)
     }
 
     // A poll needs no special case for sleep, a clock change or a new time zone.
@@ -114,9 +141,11 @@ final class SleepScheduler: ObservableObject {
         let remaining = bedtime.timeIntervalSince(now)
         guard remaining <= lead, remaining >= Self.minimumNotice else { return }
 
-        // The user already chose a timer for tonight. Leave it alone.
         guard !timerManager.isActive else {
-            handledBedtime = bedtime
+            // The user already chose a timer for tonight. Leave it alone. A timer
+            // that ended while the Mac slept is no such choice. Its next tick
+            // clears it, and the check after that starts the countdown.
+            if let end = timerManager.endDate, end > Date() { handledBedtime = bedtime }
             return
         }
 

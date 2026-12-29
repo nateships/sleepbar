@@ -162,6 +162,24 @@ final class SleepSchedulerTests: XCTestCase {
         XCTAssertTrue(manager.isActive)
     }
 
+    func testRelaunchAfterExtending_keepsTheExtraTime() {
+        enable()
+        check(minutesBefore: 30)
+        manager.snoozeTimer(minutes: 60)
+        let extendedEnd = manager.endDate
+
+        manager = SleepTimerManager(defaults: defaults)
+        manager.sleepAction = { _ in XCTFail("The Mac must not sleep in these tests") }
+        scheduler = makeScheduler()
+        XCTAssertEqual(manager.endDate, extendedEnd)
+
+        // Cancelling it still ends the night, also after another relaunch.
+        manager.cancelTimer()
+        scheduler = makeScheduler()
+        check(minutesBefore: 10)
+        XCTAssertFalse(manager.isActive)
+    }
+
     func testRunningTimer_isLeftAlone() {
         enable()
         manager.startTimer(minutes: 15)
@@ -172,6 +190,32 @@ final class SleepSchedulerTests: XCTestCase {
         manager.cancelTimer()
         check(minutesBefore: 10)
         XCTAssertFalse(manager.isActive)
+    }
+
+    func testTimerThatEndedWhileAsleep_doesNotUseUpTheNight() {
+        enable()
+        manager.setWarningEnabled(false)
+        manager.startTimer(seconds: 0.5)
+        // The run loop stands still, as it does while the Mac sleeps, so no tick
+        // clears the timer before the check.
+        Thread.sleep(forTimeInterval: 0.6)
+        check(minutesBefore: 20)
+        XCTAssertNotEqual(manager.endDate, bedtime)
+
+        manager.cancelTimer() // What the next tick does.
+        check(minutesBefore: 19)
+        XCTAssertEqual(manager.endDate, bedtime)
+    }
+
+    func testCancelledNight_isNoLongerTheNextBedtime() {
+        enable()
+        let now = bedtime.addingTimeInterval(-30 * 60)
+        XCTAssertEqual(scheduler.upcomingBedtime(of: scheduler.schedule, after: now), bedtime)
+
+        check(minutesBefore: 30)
+        manager.cancelTimer()
+        XCTAssertEqual(scheduler.upcomingBedtime(of: scheduler.schedule, after: now),
+                       Calendar.current.date(byAdding: .day, value: 1, to: bedtime))
     }
 
     func testSchedule_isRestored() {
