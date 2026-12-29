@@ -50,7 +50,9 @@ cleanup() { [ -n "$KEY_FILE" ] && rm -Pf "$KEY_FILE"; return 0; }
 trap cleanup EXIT
 
 echo "→ Generating appcast"
-"$SPARKLE_BIN/generate_appcast" "${KEY_ARGS[@]}" \
+# With set -u, the bash 3.2 of macOS stops at a plain "${KEY_ARGS[@]}" when
+# the array is empty.
+"$SPARKLE_BIN/generate_appcast" ${KEY_ARGS[@]+"${KEY_ARGS[@]}"} \
     --download-url-prefix "https://github.com/$RELEASES_REPO/releases/download/v$VERSION/" \
     --link "https://sleepbar.nateships.dev" \
     --maximum-versions 3 \

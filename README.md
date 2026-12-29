@@ -73,13 +73,13 @@ Every download is signed with a Developer ID certificate and notarized by Apple.
 The source is here so anyone can read what the app does. Building it yourself is supported. Two things to know:
 
 - **Trial and license**: the code contains the 7-day trial and the Dodo Payments license check. A self-built copy behaves like the download. Buying a license supports development.
-- **Analytics**: opt-out, anonymous usage events go to a CloudKit container that belongs to the SleepBar developer team. A build signed by a different team cannot write to it. Remove the iCloud entitlement or `TelemetryManager` calls for your own build.
+- **Analytics**: opt-out, anonymous usage events go to a CloudKit container that belongs to the SleepBar developer team. A build signed by a different team cannot write to it. Remove the `TelemetryManager` calls for your own build.
 
 ### Requirements
 
 - Xcode 26 (macOS 15+)
 - [mise](https://mise.jdx.dev) for the CLI toolchain (`gh`, `xcbeautify`, `hk`, `arbitre`)
-- For tests: Xcode signed in to an Apple Developer team, so the test host can be signed
+- For local tests: Xcode signed in to an Apple Developer team, so the test host can be signed
 
 ### Setup
 
@@ -122,7 +122,7 @@ Commit subjects follow [Conventional Commits](https://www.conventionalcommits.or
 
 ### Release pull request
 
-[release-please](https://github.com/googleapis/release-please) (`.github/workflows/release-please.yml`) keeps a pull request named `chore(main): release X.Y.Z` open on `main`. It updates `CHANGELOG.md`, `version.txt`, and `.release-please-manifest.json` from the commits since the last release. Edit the changelog in that pull request if a line needs better wording.
+[release-please](https://github.com/googleapis/release-please) (`.github/workflows/release-please.yml`) keeps a pull request named `chore(main): release X.Y.Z` open on `main`. It updates `CHANGELOG.md`, `version.txt`, and `.release-please-manifest.json` from the commits since the last release. If a line needs better wording, edit it in both `CHANGELOG.md` (the website) and the pull request description (the GitHub release notes), just before you merge.
 
 Merging it:
 
@@ -217,7 +217,7 @@ sleepbar/
 ├── scripts/                       # Build, sign, notarize, appcast (used by mise tasks and CI)
 ├── web/                           # Blume source for sleepbar.nateships.dev, including public assets and redirects
 ├── .github/workflows/
-│   ├── ci.yml                     # Lint and build on PRs and main
+│   ├── ci.yml                     # Lint, build and test on PRs and main
 │   └── release.yml                # Tag-driven release
 ├── CHANGELOG.md                   # Source of truth; the website fetches it from main via redirect
 ├── LICENSE                        # GPL-3.0

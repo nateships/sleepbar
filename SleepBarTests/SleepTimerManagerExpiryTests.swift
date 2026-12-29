@@ -210,6 +210,12 @@ final class SleepTimerManagerExpiryTests: XCTestCase {
         XCTAssertFalse(SleepWarningWindow.shared.isVisible)
     }
 
+    func testSnooze_updatesTheCountdownAtOnce() {
+        manager.startTimer(minutes: 15)
+        manager.snoozeTimer(minutes: 60)
+        XCTAssertEqual(manager.timeRemaining, 75 * 60, accuracy: 1)
+    }
+
     // MARK: - Sleep Now
 
     func testExecuteSleep_usesCurrentModeAndHidesNothingElse() {

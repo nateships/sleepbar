@@ -33,6 +33,18 @@ final class InputValidationTests: XCTestCase {
         XCTAssertEqual(filterNumeric("0", max: 60), "0")
     }
 
+    func testFilterNumeric_otherDigits_becomeASCII() {
+        XCTAssertEqual(filterNumeric("\u{0663}\u{0660}", max: 59), "30", "Arabic-Indic digits")
+    }
+
+    func testFilterNumeric_stripsFractions() {
+        XCTAssertEqual(filterNumeric("1½", max: 59), "1")
+    }
+
+    func testFilterNumeric_numberTooLongForInt_clampsToMax() {
+        XCTAssertEqual(filterNumeric("99999999999999999999", max: 60), "60")
+    }
+
     // MARK: - filterHour
 
     func testFilterHour_validHour() {
@@ -53,6 +65,14 @@ final class InputValidationTests: XCTestCase {
 
     func testFilterHour_one() {
         XCTAssertEqual(filterHour("1"), "1")
+    }
+
+    func testFilterHour_leadingZero() {
+        XCTAssertEqual(filterHour("09"), "9")
+    }
+
+    func testFilterHour_numberTooLongForInt_clampsTo12() {
+        XCTAssertEqual(filterHour("99999999999999999999"), "12")
     }
 
     func testFilterHour_emptyString() {

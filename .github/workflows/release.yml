@@ -198,8 +198,10 @@ jobs:
               --draft=false \
               --latest
           else
+            # Without a target, the tag goes on the current head of main.
             gh release create "v$VERSION" \
               --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
               --title "SleepBar $VERSION" \
               --notes-file build/notes.md \
               "${ASSETS[@]}"
@@ -217,7 +219,7 @@ jobs:
   # sha256 in Casks/sleepbar.rb in nateships/homebrew-tap.
   tap:
     needs: release
-    if: ${{ !cancelled() && (inputs.tap_only || needs.release.outputs.publish == 'true') }}
+    if: ${{ !cancelled() && (inputs.tap_only || (needs.release.result == 'success' && needs.release.outputs.publish == 'true')) }}
     runs-on: macos-latest
     timeout-minutes: 15
     permissions: {}

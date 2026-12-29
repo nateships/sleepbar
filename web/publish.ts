@@ -1,4 +1,4 @@
-import { cp, readFile, writeFile } from "node:fs/promises";
+import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { readBuiltPage, readBuiltPages, type BuiltAgentPage } from "blume/ai/built-pages.ts";
 import { buildLlmsFiles } from "blume/ai/llms.ts";
@@ -14,6 +14,8 @@ const documents: BuiltAgentPage[] = [];
 // Pages serves /name.html at /name but redirects /name/index.html to /name/.
 // Preserve the existing canonical URLs and avoid publishing duplicate mirrors.
 const directories = new Set(pages.map(page => join(dist, page.route)).filter(dir => dir !== dist));
+// Start clean, or a page that no longer exists stays in the published site.
+await rm(site, { recursive: true, force: true });
 await cp(dist, site, {
   recursive: true,
   filter: path => !directories.has(path) && !path.endsWith(".mdx") && basename(path) !== "vercel.json",

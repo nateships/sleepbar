@@ -14,6 +14,7 @@ struct AboutView: View {
     @Environment(\.openWindow) private var openWindow
     @State private var telemetryEnabled: Bool = TelemetryManager.shared.isEnabled
     @State private var isDeactivating = false
+    @State private var deactivationFailed = false
 
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
@@ -73,8 +74,9 @@ struct AboutView: View {
                     }
                     Button(action: {
                         isDeactivating = true
+                        deactivationFailed = false
                         Task {
-                            _ = await licenseManager.deactivateLicense()
+                            deactivationFailed = !(await licenseManager.deactivateLicense())
                             isDeactivating = false
                         }
                     }) {
@@ -89,11 +91,20 @@ struct AboutView: View {
                     .buttonStyle(.bordered)
                     .controlSize(.small)
                     .disabled(isDeactivating)
+                    if deactivationFailed {
+                        Text("Could not deactivate this Mac. Check your connection, then try again.")
+                            .font(.caption2)
+                            .foregroundStyle(.red)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 30)
+                    }
                 } else if licenseManager.isTrialActive {
                     HStack(spacing: 4) {
                         Image(systemName: "clock.fill")
                             .foregroundStyle(palette.accent)
-                        Text("Trial: \(licenseManager.daysRemainingInTrial) days left")
+                        let days = licenseManager.daysRemainingInTrial
+                        Text(days == 1 ? "Trial: 1 day left" : "Trial: \(days) days left")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

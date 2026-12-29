@@ -8,32 +8,23 @@
 import SwiftUI
 import AppKit
 
+/// Keeps the digits, and limits the number to `max`. Digits of other scripts
+/// become ASCII, because Int() reads only those.
 func filterNumeric(_ value: String, max: Int) -> String {
-    let filtered = value.filter { $0.isNumber }
-    if let number = Int(filtered), number > max {
-        return String(max)
-    }
-    return filtered
+    let digits = value.compactMap(\.wholeNumberValue).filter { $0 < 10 }.map(String.init).joined()
+    guard !digits.isEmpty else { return "" }
+    // Int() returns nil for a number that is too long.
+    guard let number = Int(digits), number <= max else { return String(max) }
+    return digits
 }
 
 func filterHour(_ value: String) -> String {
-    let filtered = value.filter { $0.isNumber }
-    guard !filtered.isEmpty else { return "" }
-    if let number = Int(filtered) {
-        if number > 12 { return "12" }
-        else if number == 0 { return "" }
-        return String(number)
-    }
-    return filtered
+    guard let hour = Int(filterNumeric(value, max: 12)), hour > 0 else { return "" }
+    return String(hour)
 }
 
 func filterMinute(_ value: String) -> String {
-    let filtered = value.filter { $0.isNumber }
-    guard !filtered.isEmpty else { return "" }
-    if let number = Int(filtered), number > 59 {
-        return "59"
-    }
-    return filtered
+    filterNumeric(value, max: 59)
 }
 
 struct ContentView: View {
@@ -265,6 +256,7 @@ struct ContentView: View {
                         .frame(height: 77)
                     }
                     .accessibilityLabel("Sleep in \(option.minutes) minutes")
+                    .accessibilityValue(licenseManager.canUseApp ? targetTimeForMinutes(option.minutes) : "Locked")
                 }
             }
             .id(refreshID)
@@ -291,7 +283,7 @@ struct ContentView: View {
                         if licenseManager.canUseApp {
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text(compactDuration(item.endDate.timeIntervalSinceNow))
-                                Text(SleepTimerManager.timeFormatter.string(from: item.endDate))
+                                Text(SleepTimerManager.timeText(item.endDate))
                                     .font(.caption)
                                     .fontWeight(.regular)
                                     .foregroundStyle(.secondary)
@@ -569,7 +561,7 @@ struct ContentView: View {
 
     private func targetTimeForMinutes(_ minutes: Int) -> String {
         let targetDate = Date().addingTimeInterval(TimeInterval(minutes * 60))
-        return SleepTimerManager.timeFormatter.string(from: targetDate)
+        return SleepTimerManager.timeText(targetDate)
     }
 
     /// "48m" or "1h 12m". Used for the Now Playing row.
@@ -588,7 +580,7 @@ struct ContentView: View {
         let minutes = Int(minutesText) ?? 0
         let totalSeconds = TimeInterval(hours * 3600 + minutes * 60)
         let targetDate = Date().addingTimeInterval(totalSeconds)
-        return SleepTimerManager.timeFormatter.string(from: targetDate)
+        return SleepTimerManager.timeText(targetDate)
     }
 
     // An empty field shows only its placeholder, but the Start button

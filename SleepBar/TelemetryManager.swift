@@ -9,7 +9,9 @@ import Foundation
 final class TelemetryManager {
     static let shared = TelemetryManager()
 
-    private let container = CKContainer(identifier: "iCloud.app.sleepbar.SleepBar")
+    // Created on first use. A build without the iCloud entitlement, or a user who
+    // turned analytics off, must not touch CloudKit.
+    private lazy var container = CKContainer(identifier: "iCloud.app.sleepbar.SleepBar")
     private let defaults = UserDefaults.standard
 
     private let enabledKey = "telemetryEnabled"
@@ -47,6 +49,7 @@ final class TelemetryManager {
 
     private init() {
         #if DEBUG
+        guard isEnabled else { return }
         container.accountStatus { status, error in
             let statusName: String
             switch status {
