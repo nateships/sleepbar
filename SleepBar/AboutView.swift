@@ -159,7 +159,7 @@ struct AboutView: View {
                         }
                 }
 
-                Text("Anonymous usage data sent via Apple's iCloud (CloudKit). No personal information is collected or linked to your identity.")
+                Text("Usage data sent via Apple's iCloud (CloudKit). It never includes your name, email or Apple ID.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
