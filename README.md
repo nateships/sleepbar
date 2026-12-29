@@ -127,7 +127,7 @@ Commit subjects follow [Conventional Commits](https://www.conventionalcommits.or
 
 Merging it:
 
-1. Creates the tag `vX.Y.Z` and a GitHub release with the changelog section as notes. The release becomes a draft at once, so "latest", the Sparkle feed, and the Homebrew cask stay on the previous version.
+1. Creates the tag `vX.Y.Z` and a draft GitHub release with the changelog section as notes. Nobody sees a draft, so "latest", the Sparkle feed, and the Homebrew cask stay on the previous version.
 2. The tag starts the Release workflow (`.github/workflows/release.yml`), which attaches the assets to the draft and publishes it.
 
 ### Dry run
