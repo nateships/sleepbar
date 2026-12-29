@@ -87,5 +87,16 @@
       matchUpdateTypes: ["major"],
       groupName: "mise tools (major)",
     },
+    {
+      // Blume's transitive dependencies expect the API of a particular major.
+      // Keep fixes within that major until the parent package updates.
+      matchDepTypes: ["pnpm-workspace.overrides"],
+      rangeStrategy: "bump",
+    },
+    {
+      matchDepTypes: ["pnpm-workspace.overrides"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
   ],
 }

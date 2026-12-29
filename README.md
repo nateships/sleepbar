@@ -1,7 +1,7 @@
 # SleepBar
 
 <p align="center">
-  <img src="site/media/app.png" alt="SleepBar timer and Now Playing controls" width="344">
+  <img src="web/public/media/app.png" alt="SleepBar timer and Now Playing controls" width="344">
 </p>
 
 <p align="center">
@@ -99,7 +99,7 @@ mise run lint      # Every git hook check on the whole tree
 mise tasks         # List everything
 ```
 
-Build output goes to `build/` (gitignored). The website lives in `site/` and is deployed by Cloudflare Pages from `main`.
+Build output goes to `build/` (gitignored). The website lives in `web/` and is deployed by Cloudflare Pages from `main`.
 
 ### Developer Tools (Debug Builds Only)
 
@@ -161,7 +161,7 @@ The version numbers in the Xcode project are not used for releases. The release 
 4. Builds and signs the DMG from the stapled app (`scripts/dmg.sh`)
 5. Notarizes and staples the DMG (`scripts/notarize.sh dmg`)
 6. Signs the DMG with the Sparkle EdDSA key and writes `build/appcast/appcast.xml`, seeded from the previous release's appcast (`scripts/appcast.sh`)
-7. Attaches `SleepBar-1.2.1.dmg`, `SleepBar.dmg` and `appcast.xml` to the draft release and publishes it. A manual release creates the release instead. `https://sleepbar.app/appcast.xml` redirects to the latest release's `appcast.xml` (see `site/_redirects`), so the feed updates the moment the release is published.
+7. Attaches `SleepBar-1.2.1.dmg`, `SleepBar.dmg` and `appcast.xml` to the draft release and publishes it. A manual release creates the release instead. `https://sleepbar.app/appcast.xml` redirects to the latest release's `appcast.xml` (see `web/public/_redirects`), so the feed updates the moment the release is published.
 8. Bumps `Casks/sleepbar.rb` in `nateships/homebrew-tap`. If only this step fails, rerun the workflow with `tap_only` checked and the version.
 
 ### Verify
@@ -214,7 +214,7 @@ sleepbar/
 │   └── Info.plist                 # Sparkle feed URL and public key
 ├── SleepBarTests/                 # Unit tests
 ├── scripts/                       # Build, sign, notarize, appcast (used by mise tasks and CI)
-├── site/                          # sleepbar.app (Cloudflare Pages root); redirects appcast.xml and CHANGELOG.md to GitHub
+├── web/                           # Blume source for sleepbar.app, including public assets and redirects
 ├── .github/workflows/
 │   ├── ci.yml                     # Lint and build on PRs and main
 │   └── release.yml                # Tag-driven release
@@ -226,9 +226,13 @@ sleepbar/
 
 ## Website
 
-Cloudflare Pages serves `site/` directly. After editing the HTML, run `mise run site:seo` and commit the generated Markdown, `llms.txt` and `llms-full.txt` with your changes. Blume reads the main content of each page. Keep the checkout, changelog and appcast redirects in `site/_redirects` intact.
+Edit the Astro pages in `web/pages/` and the shared layout in `web/Layout.astro`. Put unprocessed assets in `web/public/`. Keep the checkout, changelog and appcast redirects in `web/public/_redirects` intact.
 
-The app icon source is [icon.svg](site/media/icon.svg). Export it at each pixel size in the Xcode app icon catalog and update both website icon formats. The GitHub profile and nateships.dev use 192px WebP copies.
+Run `mise run site:build` to build locally. Blume generates the sitemap, robots file and page content. `web/publish.ts` preserves the existing extensionless URLs and includes the homepage FAQ in the Markdown and LLM files. The published `site/` folder is generated and ignored by Git.
+
+Cloudflare Pages uses the repository root and publishes `site/`. The pnpm prepare script runs the build only when `CF_PAGES=1` during automatic dependency installation.
+
+The app icon source is [icon.svg](web/public/media/icon.svg). Export it at each pixel size in the Xcode app icon catalog and update both website icon formats. The GitHub profile and nateships.dev use 192px WebP copies.
 
 ## Signing Notes
 

@@ -1,33 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SleepBar — Sleep timer for Mac</title>
-  <meta name="description" content="Put your Mac or just its display to sleep after a countdown, at bedtime, or when your episode ends. Try SleepBar free for 7 days. $4.20 once for up to 3 Macs.">
-  <meta name="theme-color" content="#030924">
-  <link rel="describedby" href="/llms.txt" type="text/plain">
-  <link rel="alternate" href="/index.md" type="text/markdown">
-  <link rel="canonical" href="https://sleepbar.app/">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://sleepbar.app/">
-  <meta property="og:title" content="SleepBar — Sleep timer for Mac">
-  <meta property="og:description" content="You drift off. So does your Mac. Try it free for 7 days or buy once for $4.20.">
-  <meta property="og:image" content="https://sleepbar.app/media/share.jpg">
-  <meta property="og:image:alt" content="SleepBar’s menu bar sleep timer over a moonlit mountain lake">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="SleepBar">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="media/moon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="media/icon.png">
-  <link rel="preload" as="image" href="media/twilight.webp" fetchpriority="high">
-  <link rel="preload" as="font" href="media/fonts/instrument-serif-latin-400-italic.woff2" crossorigin>
-  <link rel="preload" as="font" href="media/fonts/dm-sans-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="site.js"></script>
-  <script defer src="scene.js"></script>
-  <script type="application/ld+json">
+---
+import Layout from "../Layout.astro";
+---
+<Layout
+  path="/"
+  title="SleepBar — Sleep timer for Mac"
+  description="Put your Mac or just its display to sleep after a countdown, at bedtime, or when your episode ends. Try SleepBar free for 7 days. $4.20 once for up to 3 Macs."
+  socialDescription="You drift off. So does your Mac. Try it free for 7 days or buy once for $4.20."
+>
+  <script slot="head" is:inline type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
@@ -56,23 +36,6 @@
     ]
   }
   </script>
-</head>
-<body>
-  <a class="skip" href="#blume-content">Skip to content</a>
-  <header>
-    <nav class="wrap" aria-label="Main">
-      <a class="brand" href="/"><img src="media/moon.svg" width="33" height="33" alt="">SleepBar</a>
-      <div id="links">
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#faq">FAQ</a>
-        <a href="#changelog">Changelog</a>
-      </div>
-      <a class="button primary small" href="/purchase">Buy for $4.20</a>
-      <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
-    </nav>
-  </header>
-
   <main id="blume-content">
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -87,7 +50,7 @@
       <div class="wrap intro">
         <div class="pitch">
           <div class="scene">
-            <img class="landscape" src="media/twilight.webp" fetchpriority="high" alt="">
+            <img class="landscape" src="/media/twilight.webp" fetchpriority="high" alt="">
             <button class="motion" type="button" aria-label="Pause background animation" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
             </button>
@@ -96,7 +59,7 @@
           <h1 id="headline">You drift off.<br><em>So does your Mac.</em></h1>
           <p class="lead">Set a timer, pick a bedtime, or let your Mac sleep when your episode ends. All from your menu bar.</p>
           <div class="actions">
-            <a class="button primary" href="/purchase">Buy SleepBar · $4.20<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="button primary" href="/purchase" data-astro-prefetch="false">Buy SleepBar · $4.20<svg aria-hidden="true"><use href="#arrow"/></svg></a>
             <a class="button ghost" href="https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg"><svg aria-hidden="true"><use href="#down"/></svg>Try free for 7 days</a>
           </div>
           <p class="terms">One-time purchase <span>·</span> Lifetime updates <span>·</span> Up to 3 Macs</p>
@@ -105,7 +68,7 @@
         <div class="demo" role="region" aria-label="Interactive SleepBar preview with a simulated clock" hidden>
           <div class="menubar">
             <button type="button" class="menu-icon" aria-label="Try it out with a five-second timer">
-              <img src="media/moon.svg" alt="" width="36" height="24">
+              <img src="/media/moon.svg" alt="" width="36" height="24">
               <span class="hint">Try it out
                 <svg viewBox="0 0 77 46"><path d="M2 3Q17 44 72 27m-16-7 17 6-10 14"/></svg>
               </span>
@@ -117,7 +80,7 @@
             <span id="menu-time">10:30 PM</span>
           </div>
           <div class="panel">
-            <div class="panel-title"><img src="media/moon.svg" width="23" height="23" alt="">SleepBar</div>
+            <div class="panel-title"><img src="/media/moon.svg" width="23" height="23" alt="">SleepBar</div>
             <div id="options">
               <div class="presets">
                 <button data-minutes="15"><svg aria-hidden="true"><use href="#clock"/></svg>15m <small class="target"></small></button>
@@ -166,15 +129,15 @@
               <small>Demo only. Your Mac won’t go to sleep.</small>
             </div>
             <div id="sleeping" hidden>
-              <div class="nightfall"><img src="media/moon.svg" width="48" height="48" alt=""></div>
+              <div class="nightfall"><img src="/media/moon.svg" width="48" height="48" alt=""></div>
               <h2 tabindex="-1"></h2>
               <p></p>
-              <a href="/purchase" class="button primary small">Buy SleepBar · $4.20</a>
+              <a href="/purchase" data-astro-prefetch="false" class="button primary small">Buy SleepBar · $4.20</a>
               <button class="restart">Try another timer</button>
             </div>
           </div>
         </div>
-        <noscript><img class="fallback" src="media/app.webp" alt="SleepBar’s menu bar controls" width="300"></noscript>
+        <noscript><img class="fallback" src="/media/app.webp" alt="SleepBar’s menu bar controls" width="300"></noscript>
       </div>
     </section>
 
@@ -191,7 +154,7 @@
           <p>Skip the bedtime math. SleepBar uses the time left in Now Playing to set a timer for the end of your show, podcast, or song.</p>
         </article>
         <article>
-          <div class="illustration bedtime" aria-hidden="true"><img src="media/moon.svg" alt="" width="34" height="34">11:30 <small>PM</small></div>
+          <div class="illustration bedtime" aria-hidden="true"><img src="/media/moon.svg" alt="" width="34" height="34">11:30 <small>PM</small></div>
           <h3>At your usual bedtime</h3>
           <p>Pick a time or start a countdown in one click. Still awake when the alert appears? Add a few minutes or cancel.</p>
         </article>
@@ -208,7 +171,7 @@
         <p class="kicker">Pricing</p>
         <h2>Buy once. <em>Sleep easy.</em></h2>
         <p>All features, lifetime updates, and up to 3 Macs for $4.20.</p>
-        <a class="button primary" href="/purchase">Buy SleepBar · $4.20 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="button primary" href="/purchase" data-astro-prefetch="false">Buy SleepBar · $4.20 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         <div id="download">
           <a href="https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg"><svg aria-hidden="true"><use href="#down"/></svg> Download the 7-day free trial</a>
           <p>No card required · macOS 14 Sonoma or later</p>
@@ -242,7 +205,7 @@
         </details>
         <details>
           <summary>What happens after the trial?</summary>
-          <p>You get every feature for 7 days. There’s no automatic charge. To keep using SleepBar, <a href="/purchase">buy a license for $4.20</a> and enter your checkout email and license key in the app.</p>
+          <p>You get every feature for 7 days. There’s no automatic charge. To keep using SleepBar, <a href="/purchase" data-astro-prefetch="false">buy a license for $4.20</a> and enter your checkout email and license key in the app.</p>
         </details>
         <details>
           <summary>Can I move my license to a new Mac?</summary>
@@ -259,13 +222,4 @@
       </div>
     </section>
   </main>
-  <footer class="wrap">
-    <a class="brand" href="/"><img src="media/moon.svg" width="27" height="27" alt="">SleepBar</a>
-    <span>© 2026 Nate O’Farrell</span>
-    <a href="/sleepbar-vs-sleepr">SleepBar vs Sleepr</a>
-    <a href="https://github.com/nateships/sleepbar">GitHub</a>
-    <a href="mailto:hi@sleepbar.app">Contact</a>
-    <a href="/privacy">Privacy</a>
-  </footer>
-</body>
-</html>
+</Layout>
