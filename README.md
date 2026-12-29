@@ -230,7 +230,7 @@ Edit the Astro pages in `web/pages/` and the shared layout in `web/Layout.astro`
 
 Run `mise run site:build` to build locally. Blume generates the sitemap, robots file and page content. `web/publish.ts` preserves the existing extensionless URLs and includes the homepage FAQ in the Markdown and LLM files. The published `site/` folder is generated and ignored by Git.
 
-Cloudflare Pages uses the repository root and publishes `site/`. The pnpm prepare script runs the build only when `CF_PAGES=1` during automatic dependency installation.
+Cloudflare Pages uses the repository root, runs `pnpm run build` and publishes `site/`. During the migration, `if [ -f package.json ]; then pnpm run build; fi` also supports older branches that already contain a static site.
 
 The app icon source is [icon.svg](web/public/media/icon.svg). Export it at each pixel size in the Xcode app icon catalog and update both website icon formats. The GitHub profile and nateships.dev use 192px WebP copies.
 

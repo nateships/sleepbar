@@ -5,8 +5,7 @@
   "packageManager": "pnpm@10.29.2",
   "scripts": {
     "dev": "cd web && blume dev",
-    "build": "cd web && blume build && bun publish.ts",
-    "prepare": "if [ \"$CF_PAGES\" = 1 ]; then pnpm run build; fi"
+    "build": "cd web && blume build && bun publish.ts"
   },
   "dependencies": {
     "blume": "2.3.2"
