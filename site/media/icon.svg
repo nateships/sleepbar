@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>SleepBar</title>
+  <defs>
+    <path id="tile" d="M401 100H623C728 100 781 100 832 134Q872 160 890 192C924 243 924 296 924 401V623C924 728 924 781 890 832Q864 872 832 890C781 924 728 924 623 924H401C296 924 243 924 192 890Q152 864 134 832C100 781 100 728 100 623V401C100 296 100 243 134 192Q160 152 192 134C243 100 296 100 401 100Z"/>
+    <clipPath id="mask"><use href="#tile"/></clipPath>
+    <linearGradient id="sky" x2=".17" y2="1">
+      <stop stop-color="#10183e"/><stop offset=".46" stop-color="#24367c"/>
+      <stop offset=".78" stop-color="#6868be"/><stop offset="1" stop-color="#ffb97f"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#b6c8ff" stop-opacity=".6"/><stop offset=".5" stop-color="#a7bfff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#b4a9ef" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".5" y2="1">
+      <stop stop-color="#ffffee"/><stop offset=".5" stop-color="#ffedb5"/><stop offset="1" stop-color="#ffbf68"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2=".8" y2=".2">
+      <stop stop-color="#303d83"/><stop offset="1" stop-color="#111843"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <path id="moon" transform="translate(26 4) scale(.95)" d="M458 225C471 222 480 235 472 247A282 282 0 0 0 780 642C794 638 804 650 797 662A304 304 0 1 1 458 225Z"/>
+  </defs>
+  <use href="#tile" transform="translate(0 13)" filter="url(#shadow)" opacity=".29"/>
+  <g clip-path="url(#mask)">
+    <use href="#tile" fill="url(#sky)"/>
+    <path fill="#44458e" d="M92 687L306 800L393 819L533 837L706 792L796 741L953 675V945H92Z"/>
+    <path fill="url(#ridge)" d="M76 714L187 764L248 781L346 837L489 874L559 868L676 843L722 822L792 808L944 723V951H76Z"/>
+    <use href="#moon" filter="url(#shadow)" fill="#ffc063" opacity=".32"/>
+    <use href="#moon" transform="translate(0 6)" fill="#d48946"/>
+    <use href="#moon" fill="url(#gold)" stroke="#fff9d3" stroke-width="4"/>
+    <path fill="url(#gold)" d="M714 174C728 248 740 260 811 274C740 288 728 301 714 374C700 301 688 288 617 274C688 260 700 248 714 174Z"/>
+    <path d="M558 345V460L663 518" fill="none" stroke="#fff3d2" stroke-width="49" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#tile" fill="none" stroke="url(#rim)" stroke-width="13"/>
+  </g>
+</svg>

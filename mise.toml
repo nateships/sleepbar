@@ -62,3 +62,9 @@ run = "scripts/appcast.sh"
 [tasks.release-notes]
 description = "Print the CHANGELOG section for VERSION"
 run = "scripts/release-notes.sh"
+
+[tasks."site:seo"]
+description = "Refresh the static Markdown and llms.txt files with Blume"
+dir = "scripts/seo"
+tools = { aube = "2.13.0", bun = "1.5.0" }
+run = ["aube install --frozen-lockfile --ignore-scripts", "bun generate.ts"]

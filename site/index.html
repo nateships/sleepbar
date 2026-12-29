@@ -6,6 +6,8 @@
   <title>SleepBar — Sleep timer for Mac</title>
   <meta name="description" content="Put your Mac or just its display to sleep after a countdown, at bedtime, or when your episode ends. Try SleepBar free for 7 days. $4.20 once for up to 3 Macs.">
   <meta name="theme-color" content="#030924">
+  <link rel="describedby" href="/llms.txt" type="text/plain">
+  <link rel="alternate" href="/index.md" type="text/markdown">
   <link rel="canonical" href="https://sleepbar.app/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sleepbar.app/">
@@ -13,6 +15,8 @@
   <meta property="og:description" content="You drift off. So does your Mac. Try it free for 7 days or buy once for $4.20.">
   <meta property="og:image" content="https://sleepbar.app/media/share.jpg">
   <meta property="og:image:alt" content="SleepBar’s menu bar sleep timer over a moonlit mountain lake">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="SleepBar">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="media/moon.svg" type="image/svg+xml">
@@ -25,20 +29,35 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "SleepBar",
-    "url": "https://sleepbar.app/",
-    "operatingSystem": "macOS 14.0 or later",
-    "applicationCategory": "UtilitiesApplication",
-    "offers": {"@type": "Offer", "price": "4.20", "priceCurrency": "USD", "url": "https://sleepbar.app/purchase"},
-    "description": "A menu bar sleep timer for Mac with countdowns, exact times, and a timer based on the current media item.",
-    "downloadUrl": "https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg",
-    "author": {"@type": "Person", "name": "Nate O'Farrell"}
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://sleepbar.app/#website",
+        "name": "SleepBar",
+        "url": "https://sleepbar.app/",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://sleepbar.app/#software",
+        "image": "https://sleepbar.app/media/icon.png",
+        "screenshot": "https://sleepbar.app/media/app.png",
+        "sameAs": "https://github.com/nateships/sleepbar",
+        "name": "SleepBar",
+        "url": "https://sleepbar.app/",
+        "operatingSystem": "macOS 14.0 or later",
+        "applicationCategory": "UtilitiesApplication",
+        "offers": {"@type": "Offer", "price": "4.20", "priceCurrency": "USD", "url": "https://sleepbar.app/purchase"},
+        "description": "A menu bar sleep timer for Mac with countdowns, exact times, and a timer based on the current media item.",
+        "downloadUrl": "https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg",
+        "author": {"@type": "Person", "name": "Nate O'Farrell"}
+      }
+    ]
   }
   </script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#blume-content">Skip to content</a>
   <header>
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="/"><img src="media/moon.svg" width="33" height="33" alt="">SleepBar</a>
@@ -53,7 +72,7 @@
     </nav>
   </header>
 
-  <main id="main">
+  <main id="blume-content">
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
       <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
@@ -66,22 +85,36 @@
     <section class="hero" aria-labelledby="headline">
       <div class="wrap intro">
         <div class="pitch">
+          <div class="scene">
+            <div class="sky" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+              <span class="meteor"></span>
+            </div>
+            <div class="reflection" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <button class="motion" type="button" aria-label="Pause background animation" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            </button>
+          </div>
           <p class="platform"><svg aria-hidden="true"><use href="#apple"/></svg> Sleep timer for Mac</p>
           <h1 id="headline">You drift off.<br><em>So does your Mac.</em></h1>
           <p class="lead">Set a timer, pick a bedtime, or let your Mac sleep when your episode ends. All from your menu bar.</p>
           <div class="actions">
-            <a class="button primary" href="/purchase">Buy SleepBar · $4.20 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="button primary" href="/purchase">Buy SleepBar · $4.20<svg aria-hidden="true"><use href="#arrow"/></svg></a>
             <a class="button ghost" href="https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg"><svg aria-hidden="true"><use href="#down"/></svg>Try free for 7 days</a>
           </div>
-          <p class="terms">One-time purchase <span>Lifetime updates</span> Up to 3 Macs</p>
+          <p class="terms">One-time purchase <span>·</span> Lifetime updates <span>·</span> Up to 3 Macs</p>
         </div>
 
         <div class="demo" role="region" aria-label="Interactive SleepBar preview with a simulated clock" hidden>
-          <div class="hint" aria-hidden="true">Try it out
-            <svg viewBox="0 0 77 46"><path d="M2 3Q17 44 72 27m-16-7 17 6-10 14"/></svg>
-          </div>
           <div class="menubar" aria-hidden="true">
-            <img src="media/moon.svg" alt="" width="36" height="24">
+            <div class="menu-icon">
+              <img src="media/moon.svg" alt="" width="36" height="24">
+              <div class="hint">Try it out
+                <svg viewBox="0 0 77 46"><path d="M2 3Q17 44 72 27m-16-7 17 6-10 14"/></svg>
+              </div>
+            </div>
             <svg viewBox="0 0 26 16"><rect x="1" y="2" width="21" height="12" rx="3" opacity=".75"/><path d="M25 7v2"/><rect fill="currentColor" stroke="none" x="3" y="4" width="16" height="8" rx="1.5"/></svg>
             <svg viewBox="0 0 24 18" style="stroke-width:3"><path d="M2 5Q12-3 22 5M5.5 9Q12 4 18.5 9M9 13Q12 11 15 13M12 16h0"/></svg>
             <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -110,7 +143,7 @@
             </div>
             <form id="custom" hidden>
               <button type="button" class="back">‹ All timers</button>
-              <h3 tabindex="-1">Custom Timer</h3>
+              <h2 tabindex="-1">Custom Timer</h2>
               <div class="segments" role="group" aria-label="Custom timer type">
                 <button type="button" aria-pressed="true">Duration</button>
                 <button type="button" aria-pressed="false">Specific Time</button>
@@ -123,7 +156,7 @@
               <button class="start">Start Timer</button>
             </form>
             <div id="countdown" hidden>
-              <h3 tabindex="-1"></h3>
+              <h2 tabindex="-1"></h2>
               <strong role="timer"></strong>
               <p aria-live="polite"></p>
               <div class="extensions" role="group" aria-label="Extend timer">
@@ -131,7 +164,18 @@
                 <button data-add="30">+30m</button><button data-add="60">+1h</button>
               </div>
               <button class="cancel">Cancel Timer</button>
+              <button class="fast-forward">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6l8 6-8 6ZM13 6l8 6-8 6Z"/></svg>
+                Skip to final seconds
+              </button>
               <small>Demo only. Your Mac won’t go to sleep.</small>
+            </div>
+            <div id="sleeping" hidden>
+              <div class="nightfall"><img src="media/moon.svg" width="48" height="48" alt=""></div>
+              <h2 tabindex="-1"></h2>
+              <p></p>
+              <a href="/purchase" class="button primary small">Buy SleepBar · $4.20</a>
+              <button class="restart">Try another timer</button>
             </div>
           </div>
         </div>

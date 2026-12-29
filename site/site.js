@@ -18,12 +18,82 @@ document.addEventListener('keydown', event => {
   }
 });
 
+function setupScene(scene) {
+  const hero = scene.closest('.hero');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = scene.querySelector('.motion');
+  const effects = document.createElement('div');
+  effects.className = 'starlight';
+  effects.setAttribute('aria-hidden', 'true');
+  scene.prepend(effects);
+  const glow = effects.appendChild(document.createElement('div'));
+  const hideGlow = () => glow.style.opacity = 0;
+  const clearEffects = () => {
+    hideGlow();
+    effects.replaceChildren(glow);
+  };
+  reduced.addEventListener('change', clearEffects);
+  motion.hidden = false;
+  motion.onclick = () => {
+    const paused = scene.classList.toggle('paused');
+    clearEffects();
+    motion.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' background animation');
+    motion.querySelector('path').setAttribute('d', paused ? 'M6 4l13 8-13 8Z' : 'M8 5v14M16 5v14');
+  };
+
+  // Listen on the hero so the artwork can stay behind the text and controls.
+  function position(event) {
+    if (scene.classList.contains('paused') || !motion.getClientRects().length ||
+        event.target.closest('a, button, .demo')) return;
+    const bounds = scene.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    if (y >= 0 && y < bounds.height) return { x, y, lake: y >= bounds.height * .82 };
+  }
+
+  function sparkle({ x, y, lake }, distance, angle, delay) {
+    if (effects.childElementCount >= 36) return;
+    const mark = document.createElement('i');
+    mark.className = lake ? 'ring' : 'star';
+    mark.style.left = x + 'px';
+    mark.style.top = y + 'px';
+    mark.style.setProperty('--drift', `translate(${distance * Math.cos(angle)}px, ${distance * Math.sin(angle)}px)`);
+    mark.style.animationDelay = delay + 'ms';
+    mark.onanimationend = () => mark.remove();
+    effects.append(mark);
+  }
+
+  let last = 0;
+  hero.addEventListener('pointerleave', hideGlow);
+  hero.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return;
+    const point = position(event);
+    if (!point) return hideGlow();
+    glow.style.transform = `translate(${point.x}px, ${point.y}px)`;
+    glow.style.opacity = 1;
+    if (!point.lake && event.timeStamp - last > 90) {
+      sparkle(point, 20, -Math.PI / 2, 0);
+      last = event.timeStamp;
+    }
+  });
+  hero.addEventListener('click', event => {
+    const point = position(event);
+    if (!point || !event.detail || !getSelection().isCollapsed) return;
+    const count = point.lake ? 3 : 9;
+    for (let i = 0; i < count; i++) {
+      sparkle(point, 36 + Math.random() * 54, i * 2 * Math.PI / count, i * (point.lake ? 220 : 14));
+    }
+  });
+}
+
 function setupPreview(demo) {
   const options = demo.querySelector('#options');
   const form = demo.querySelector('#custom');
   const countdown = demo.querySelector('#countdown');
-  const title = countdown.querySelector('h3');
-  const cancel = countdown.querySelector('.cancel');
+  const title = countdown.querySelector('h2');
+  const skip = countdown.querySelector('.fast-forward');
+  const sleeping = demo.querySelector('#sleeping');
+  const clock = demo.querySelector('#menu-time');
   const remaining = countdown.querySelector('strong');
   const message = countdown.querySelector('p');
   const pad = n => String(n).padStart(2, '0');
@@ -31,9 +101,9 @@ function setupPreview(demo) {
   let endTime, startTime, interval, opener;
 
   function show(view, focus) {
-    for (const panel of [options, form, countdown]) panel.hidden = panel !== view;
+    for (const panel of [options, form, countdown, sleeping]) panel.hidden = panel !== view;
     demo.querySelector('.hint').hidden = view !== options;
-    focus.focus({ preventScroll: true });
+    focus?.focus({ preventScroll: true });
   }
 
   function clockTime(minutes) {
@@ -42,36 +112,56 @@ function setupPreview(demo) {
     return hour + ':' + pad(minutes % 60) + suffix;
   }
 
+  function finish(displayOnly) {
+    clearInterval(interval);
+    const heading = sleeping.querySelector('h2');
+    heading.textContent = displayOnly ? 'Lights out.' : 'Good night.';
+    sleeping.querySelector('p').textContent = displayOnly
+      ? 'Your screen would go dark while your podcast keeps playing.'
+      : 'Your Mac would be asleep now, with your apps ready for the morning.';
+    // A long timer can finish after the visitor has moved on to another section.
+    show(sleeping, countdown.contains(document.activeElement) ? heading : null);
+  }
+
   function update() {
-    const now = Date.now();
-    const seconds = Math.max(0, Math.ceil((endTime - now) / 1000));
-    const minutes = startMinutes + Math.floor((endTime - startTime) / 60000);
-    const target = clockTime(minutes);
-    demo.querySelector('#menu-time').textContent = clockTime(startMinutes + Math.floor((now - startTime) / 60000));
+    const now = Math.min(Date.now(), endTime);
+    const seconds = Math.ceil((endTime - now) / 1000);
     const displayOnly = options.querySelector('.segments button:last-child').ariaPressed === 'true';
+    clock.textContent = clockTime(startMinutes + Math.floor((now - startTime) / 60000));
+    if (seconds === 0) return finish(displayOnly);
+
+    const target = clockTime(startMinutes + (endTime - startTime) / 60000);
     const subject = displayOnly ? 'Display' : 'Mac';
     remaining.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(pad).join(':');
-    let status = subject + ' sleeps at ' + target;
-    if (seconds <= 60 && options.querySelector('input').checked) status = subject + ' will sleep soon';
-    if (!seconds) {
-      clearInterval(interval);
-      status = 'Preview complete';
-      cancel.textContent = 'Try another timer';
-      countdown.querySelector('.extensions').hidden = true;
-    }
+    const warn = seconds <= 60 && options.querySelector('input').checked;
+    const status = warn ? subject + ' will sleep soon' : subject + ' sleeps at ' + target;
     if (status !== message.textContent) message.textContent = status;
+    skip.disabled = seconds <= 5;
+    countdown.classList.toggle('ending', seconds <= 5);
+  }
+
+  function run() {
+    clearInterval(interval);
+    interval = setInterval(update, 1000);
+    update();
   }
 
   function start(minutes, label) {
     startTime = Date.now();
     endTime = startTime + minutes * 60000;
     title.textContent = label;
-    cancel.textContent = 'Cancel Timer';
-    countdown.querySelector('.extensions').hidden = false;
-    update();
     show(countdown, title);
-    interval = setInterval(update, 1000);
+    run();
   }
+
+  skip.onclick = () => {
+    // Advance the simulated clock without changing the selected bedtime.
+    const duration = endTime - startTime;
+    endTime = Date.now() + 5000;
+    startTime = endTime - duration;
+    title.focus({ preventScroll: true });
+    run();
+  };
 
   for (const button of options.querySelectorAll('[data-minutes]')) {
     const minutes = Number(button.dataset.minutes);
@@ -87,11 +177,13 @@ function setupPreview(demo) {
       update();
     };
   }
-  cancel.onclick = () => {
+  function reset() {
     clearInterval(interval);
-    demo.querySelector('#menu-time').textContent = clockTime(startMinutes);
+    clock.textContent = clockTime(startMinutes);
     show(options, opener);
-  };
+  }
+  countdown.querySelector('.cancel').onclick = reset;
+  sleeping.querySelector('.restart').onclick = reset;
   for (const group of demo.querySelectorAll('.segments')) {
     group.onclick = event => {
       if (!event.target.matches('button')) return;
@@ -106,7 +198,7 @@ function setupPreview(demo) {
   }
   options.querySelector('.custom-open').onclick = event => {
     opener = event.currentTarget;
-    show(form, form.querySelector('h3'));
+    show(form, form.querySelector('h2'));
   };
   form.querySelector('.back').onclick = () => show(options, opener);
   const { hours, minutes, bedtime } = form.elements;
@@ -160,6 +252,7 @@ async function loadReleases(container) {
 
 const preview = document.querySelector('.demo');
 if (preview) {
+  setupScene(document.querySelector('.scene'));
   setupPreview(preview);
   loadReleases(document.querySelector('#releases'));
   const copy = document.querySelector('.brew button');

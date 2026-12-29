@@ -40,3 +40,7 @@ build/
 
 # Coverage data written when a Debug app quits
 *.profraw
+
+# Blume site tooling
+scripts/seo/node_modules/
+scripts/seo/.blume/

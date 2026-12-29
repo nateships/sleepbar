@@ -25,3 +25,18 @@
 
 /sleepbar-vs-sleepr.html
   Cache-Control: public, max-age=0, must-revalidate
+
+# Keep the HTML pages as the search results for these alternate formats.
+/index.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/privacy.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/sleepbar-vs-sleepr.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/llms.txt
+  X-Robots-Tag: noindex
+/llms-full.txt
+  X-Robots-Tag: noindex
