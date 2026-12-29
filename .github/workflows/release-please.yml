@@ -1,9 +1,10 @@
 name: Release Please
 
 # Opens and maintains a release pull request from the conventional commits on
-# main. Merging it creates the tag and the GitHub release, and the tag push
-# starts the Release workflow. The step below turns the release into a draft
-# at once, so "latest", the Homebrew cask, and the Sparkle feed stay on the
+# main. Merging it creates the tag and a draft GitHub release, and the tag
+# push starts the Release workflow. release-please-config.json asks for the
+# draft, and for the tag, which GitHub otherwise creates only when a draft is
+# published. "latest", the Homebrew cask, and the Sparkle feed stay on the
 # previous version until the Release workflow has attached the DMG and the
 # appcast. That workflow publishes the release in its last step. The token
 # must be a personal access token or a GitHub App token: work done with the
@@ -30,14 +31,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
-        id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-      - name: Hold the release as a draft until its assets are attached
-        if: steps.release.outputs.releases_created == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          TAG: ${{ steps.release.outputs.tag_name }}
-        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft
