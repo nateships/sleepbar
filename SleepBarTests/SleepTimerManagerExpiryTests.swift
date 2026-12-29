@@ -130,6 +130,86 @@ final class SleepTimerManagerExpiryTests: XCTestCase {
         XCTAssertTrue(manager.isActive)
     }
 
+    func testTimerThatEndedWhileAsleep_doesNotSleepAgain() {
+        manager.setWarningEnabled(false)
+        var asleep: TimeInterval = 100
+        manager.asleepClock = { asleep }
+        manager.startTimer(seconds: 1)
+        asleep += 3600
+
+        // sleepAction from setUp fails the test if it fires.
+        let idle = expectation(description: "wait past the end date")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { idle.fulfill() }
+        wait(for: [idle], timeout: 5)
+        XCTAssertFalse(manager.isActive)
+    }
+
+    func testTimerThatEndsAfterAWake_stillSleeps() {
+        manager.setWarningEnabled(false)
+        var asleep: TimeInterval = 0
+        manager.asleepClock = { asleep }
+        let slept = expectation(description: "sleepAction called")
+        manager.sleepAction = { _ in slept.fulfill() }
+
+        manager.startTimer(seconds: 3)
+        asleep += 3600
+        wait(for: [slept], timeout: 6)
+    }
+
+    func testScheduledTimer_shorterThanTheAlert_stillStarts() {
+        manager.setWarningThreshold(seconds: 600)
+        manager.startScheduledTimer(until: Date().addingTimeInterval(700))
+        XCTAssertTrue(manager.isActive)
+        manager.cancelTimer()
+
+        // The alert window opens here. Hide it again.
+        manager.startScheduledTimer(until: Date().addingTimeInterval(300))
+        XCTAssertTrue(manager.isActive)
+        XCTAssertFalse(manager.isAlertTimeInvalid)
+        manager.cancelTimer()
+        let shown = expectation(description: "alert shown")
+        DispatchQueue.main.async { shown.fulfill() }
+        wait(for: [shown], timeout: 1)
+        SleepWarningWindow.shared.hide()
+    }
+
+    // MARK: - Alert
+
+    /// Starts a countdown that is shorter than its alert, so that the alert opens at once.
+    private func startWithOpenAlert() {
+        manager.setWarningThreshold(seconds: 600)
+        manager.startScheduledTimer(until: Date().addingTimeInterval(240))
+        waitForTicks(seconds: 0.1)
+        XCTAssertTrue(SleepWarningWindow.shared.isVisible)
+    }
+
+    private func waitForTicks(seconds: TimeInterval) {
+        let idle = expectation(description: "wait for the next ticks")
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { idle.fulfill() }
+        wait(for: [idle], timeout: seconds + 3)
+    }
+
+    func testSnoozeInsideTheAlertTime_waitsBeforeTheNextAlert() {
+        startWithOpenAlert()
+
+        // Nine minutes are left now, still less than the alert time.
+        manager.snoozeTimer(minutes: 5)
+        XCTAssertFalse(SleepWarningWindow.shared.isVisible)
+        waitForTicks(seconds: 2)
+        XCTAssertFalse(SleepWarningWindow.shared.isVisible)
+
+        // The five minutes are over.
+        manager.endDate = Date().addingTimeInterval(238)
+        waitForTicks(seconds: 2)
+        XCTAssertTrue(SleepWarningWindow.shared.isVisible)
+    }
+
+    func testCancel_closesTheAlert() {
+        startWithOpenAlert()
+        manager.cancelTimer()
+        XCTAssertFalse(SleepWarningWindow.shared.isVisible)
+    }
+
     func testSnooze_updatesTheCountdownAtOnce() {
         manager.startTimer(minutes: 15)
         manager.snoozeTimer(minutes: 60)
