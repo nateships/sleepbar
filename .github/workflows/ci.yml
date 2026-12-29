@@ -32,3 +32,6 @@ jobs:
 
       - name: Build
         run: mise run build
+
+      - name: Test
+        run: mise run test

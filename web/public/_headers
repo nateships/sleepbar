@@ -26,14 +26,15 @@
 /scene.js
   Cache-Control: public, max-age=0, must-revalidate
 
-# Don't cache HTML pages (so users always get latest)
-/index.html
+# Don't cache HTML pages (so users always get latest). Rules match the URL
+# that Pages serves, which has no .html.
+/
   Cache-Control: public, max-age=0, must-revalidate
 
-/privacy.html
+/privacy
   Cache-Control: public, max-age=0, must-revalidate
 
-/sleepbar-vs-sleepr.html
+/sleepbar-vs-sleepr
   Cache-Control: public, max-age=0, must-revalidate
 
 # Keep the HTML pages as the search results for these alternate formats.

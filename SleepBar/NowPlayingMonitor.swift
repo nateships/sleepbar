@@ -23,8 +23,11 @@ final class NowPlayingMonitor: ObservableObject {
 
     private let controller = MediaController()
 
-    /// Query once. The callback runs on a background thread.
+    /// Query once. The last item stays until the answer arrives, unless it has ended.
     func refresh() {
+        if let item, item.endDate <= Date() {
+            self.item = nil
+        }
         controller.getTrackInfo { [weak self] info in
             let item = NowPlayingMonitor.item(from: info)
             DispatchQueue.main.async {
@@ -39,10 +42,18 @@ final class NowPlayingMonitor: ObservableObject {
               let title = payload.title, !title.isEmpty,
               let durationMicros = payload.durationMicros,
               durationMicros.isFinite, durationMicros > 0,
-              let elapsed = payload.currentElapsedTime else {
+              let elapsedMicros = payload.elapsedTimeMicros,
+              let timestampMicros = payload.timestampEpochMicros else {
             return nil
         }
-        let remaining = durationMicros / 1_000_000 - elapsed
+        // A player can leave out the rate at normal speed. The adapter's
+        // currentElapsedTime reads that as paused, so calculate the position here.
+        var rate = payload.playbackRate ?? 1
+        if rate <= 0 { rate = 1 }
+        let sinceReport = Date().timeIntervalSince1970 - timestampMicros / 1_000_000
+        let elapsed = elapsedMicros / 1_000_000 + sinceReport * rate
+        // At 1.5x, 45 minutes of media play in 30.
+        let remaining = (durationMicros / 1_000_000 - elapsed) / rate
         // Items that end within a minute are not useful as a sleep target.
         guard remaining > 60 else { return nil }
         return Item(

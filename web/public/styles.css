@@ -136,7 +136,10 @@ nav a, footer a, .button { text-decoration: none; }
   grid-template-columns: 57% 43%;
   align-items: center;
   padding-block: 114px 132px;
+  /* The scene is below this box. Clicks must get through to its pause button. */
+  pointer-events: none;
 }
+.intro > * { pointer-events: auto; }
 .pitch { padding-bottom: 8px; }
 .platform, .kicker {
   display: flex;
@@ -157,7 +160,7 @@ h1 em { white-space: nowrap; }
 .actions { gap: 13px; margin-top: 34px; }
 .terms { font-size: 13px; font-weight: 530; color: #e0e3fb; margin-top: 18px; text-shadow: 0 1px 5px #020928; }
 .terms span { margin-inline: 5px; }
-.fallback { display: block; margin: auto; max-width: 100%; border-radius: 20px; }
+.fallback { display: block; position: relative; margin: auto; max-width: 100%; border-radius: 20px; }
 
 /* Working preview of the menu bar popover */
 .demo {

@@ -42,6 +42,11 @@ class SleepWarningWindow: NSWindow {
 
         self.contentViewController = hostingController
 
+        // The display that showed the last alert can be gone.
+        if self.screen == nil {
+            self.center()
+        }
+
         // Force the window to appear on top of everything
         NSApp.activate()
         self.makeKeyAndOrderFront(nil)

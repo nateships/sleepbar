@@ -181,6 +181,22 @@ class LicenseManager: ObservableObject {
         // Get unique instance name (computer name)
         let instanceName = Host.current().localizedName ?? "Mac"
 
+        // After the grace period ends, this Mac still holds its old activation. Use that one
+        // again if the server accepts it, or the same Mac counts twice toward the key's limit.
+        let oldKey = isLegacyLicense ? nil : licenseKey
+        let oldInstanceId = defaults.string(forKey: Keys.instanceId)
+        let oldEmail = defaults.string(forKey: Keys.customerEmail)
+        if !isLicensed, normalizedKey == oldKey, let oldInstanceId,
+           oldEmail == nil || oldEmail?.lowercased() == normalizedEmail,
+           case .valid = await performValidationRequest(key: normalizedKey, instanceId: oldInstanceId) {
+            await applyValidation(.valid)
+            await MainActor.run {
+                self.customerName = self.defaults.string(forKey: Keys.customerName)
+                self.customerEmail = oldEmail
+            }
+            return (true, nil)
+        }
+
         switch await requestActivation(key: normalizedKey, instanceName: instanceName) {
         case .activated(let activation):
             // SECURITY: Validate the product. If the check fails, release the instance,
@@ -206,6 +222,11 @@ class LicenseManager: ObservableObject {
                 self.daysRemainingInTrial = 0
                 self.customerName = activation.customerName
                 self.customerEmail = activation.customerEmail
+            }
+
+            // The stored license was replaced. Release its activation, because its ID is gone now.
+            if let oldKey, let oldInstanceId, oldInstanceId != activation.instanceId {
+                _ = await requestDeactivation(key: oldKey, instanceId: oldInstanceId)
             }
 
             TelemetryManager.shared.track("license_activated")
@@ -243,7 +264,17 @@ class LicenseManager: ObservableObject {
     private func migrateLegacyLicense(key: String) async {
         let instanceName = defaults.string(forKey: Keys.instanceName) ?? Host.current().localizedName ?? "Mac"
 
-        switch await requestActivation(key: key, instanceName: instanceName) {
+        let result = await requestActivation(key: key, instanceName: instanceName)
+
+        // The user can deactivate the license or activate a key while the request runs.
+        guard isLegacyLicense, licenseKey == key else {
+            if case .activated(let activation) = result {
+                _ = await requestDeactivation(key: key, instanceId: activation.instanceId)
+            }
+            return
+        }
+
+        switch result {
         case .activated(let activation):
             guard activation.productId == Self.productId else {
                 print("[LicenseManager] Stored license key is for a different product")
@@ -295,6 +326,13 @@ class LicenseManager: ObservableObject {
         let (data, response) = try await session.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
+        }
+        // A proxy or a bot check can answer in place of the license server, often with 403.
+        // Its web page says nothing about the license.
+        guard httpResponse.mimeType != "text/html" else {
+            throw URLError(.badServerResponse, userInfo: [
+                NSLocalizedDescriptionKey: "Something on this network blocks the license server"
+            ])
         }
         return (data, httpResponse)
     }
@@ -379,8 +417,15 @@ class LicenseManager: ObservableObject {
         case connectivityError(String)
     }
 
+    // The user can deactivate the license or activate a key while a request runs.
+    // The answer for the old license must not change the new one.
+    private func isStored(key: String, instanceId: String) -> Bool {
+        licenseKey == key && defaults.string(forKey: Keys.instanceId) == instanceId
+    }
+
     private func validateLicenseWithAPI(key: String, instanceId: String) async {
         let result = await performValidationRequest(key: key, instanceId: instanceId)
+        guard isStored(key: key, instanceId: instanceId) else { return }
 
         if case .connectivityError(let reason) = result {
             print("[LicenseManager] \(reason). Scheduling retries")
@@ -421,6 +466,8 @@ class LicenseManager: ObservableObject {
                 if Task.isCancelled { return }
 
                 let result = await performValidationRequest(key: key, instanceId: instanceId)
+                guard isStored(key: key, instanceId: instanceId) else { return }
+
                 if case .connectivityError(let reason) = result {
                     print("[LicenseManager] Retry \(index + 1)/\(retryDelays.count) failed: \(reason)")
                     continue
