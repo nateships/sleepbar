@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.1](https://github.com/nateships/sleepbar/compare/v1.5.0...v1.5.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* move the website to sleepbar.nateships.dev and read updates from GitHub ([#71](https://github.com/nateships/sleepbar/issues/71)) ([149ef1d](https://github.com/nateships/sleepbar/commit/149ef1db83fc60f75921607fd0257fcf3148f7cd))
+
 ## [1.5.0](https://github.com/nateships/sleepbar/compare/v1.4.0...v1.5.0) (2026-12-29)
 
 
