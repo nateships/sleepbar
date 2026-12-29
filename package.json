@@ -2,7 +2,7 @@
   "name": "sleepbar-site",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.29.2",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "cd web && blume dev",
     "build": "cd web && blume build && bun publish.ts"
