@@ -135,6 +135,8 @@ class SleepTimerManager: ObservableObject {
         hasShownWarning = false
         snoozedAlertTime = nil
         asleepAtLastTick = asleepClock()
+        // A shortcut can replace a timer while its alert is open.
+        SleepWarningWindow.shared.hide()
 
         TelemetryManager.shared.track("timer_start", metadata: [
             "duration": duration,
