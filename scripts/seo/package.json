@@ -1,0 +1,8 @@
+{
+  "name": "sleepbar-site-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "blume": "2.3.2"
+  }
+}

@@ -1,0 +1,17 @@
+# SleepBar
+
+> SleepBar is a menu bar sleep timer for macOS 14 Sonoma or later.
+
+Install with `brew install --cask nateships/tap/sleepbar` or [download the signed DMG](https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg). The 7-day trial requires no card. A [one-time $4.20 license](https://sleepbar.app/purchase) covers up to 3 Macs and includes lifetime updates. See the [release notes](https://github.com/nateships/sleepbar/releases) for changes.
+
+## Pages
+
+- [SleepBar — Sleep timer for Mac](https://sleepbar.app/): Put your Mac or just its display to sleep after a countdown, at bedtime, or when your episode ends. Try SleepBar free for 7 days. $4.20 once for up to 3 Macs.
+- [Privacy Policy](https://sleepbar.app/privacy): Learn what data SleepBar collects, how to turn off anonymous analytics, and how licenses, payments, and app updates work.
+- [SleepBar vs Sleepr — Mac sleep timers compared](https://sleepbar.app/sleepbar-vs-sleepr): Compare SleepBar and Sleepr for Mac. See how they handle podcasts, display sleep, recurring schedules, macOS compatibility, and one-time pricing.
+
+## Agent resources
+
+- [llms-full.txt](https://sleepbar.app/llms-full.txt): The full Markdown of every page in one file.
+- [Page Markdown](https://sleepbar.app/index.md): Append `.md` to any page URL to fetch that page as raw Markdown.
+- [Sitemap](https://sleepbar.app/sitemap.xml): Every indexable page URL.

@@ -11,7 +11,13 @@
   Cache-Control: public, max-age=604800
 
 /styles.css
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=0, must-revalidate
+
+/site.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/scene.js
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Don't cache HTML pages (so users always get latest)
 /index.html
@@ -19,3 +25,21 @@
 
 /privacy.html
   Cache-Control: public, max-age=0, must-revalidate
+
+/sleepbar-vs-sleepr.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Keep the HTML pages as the search results for these alternate formats.
+/index.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/privacy.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/sleepbar-vs-sleepr.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/llms.txt
+  X-Robots-Tag: noindex
+/llms-full.txt
+  X-Robots-Tag: noindex

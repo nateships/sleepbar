@@ -1,1177 +1,271 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary Meta Tags -->
-    <title>SleepBar - Beautiful Sleep Timer for Mac | Schedule macOS Sleep Timer</title>
-    <meta name="title" content="SleepBar - Beautiful Sleep Timer for Mac | Schedule macOS Sleep Timer">
-    <meta name="description" content="A simple and elegant sleep timer for macOS. Set your Mac to sleep at a specific time or after a duration. Perfect for overnight downloads, podcasts, and energy savings. 7-day free trial.">
-    <meta name="keywords" content="mac sleep timer, macos sleep timer, sleep scheduler mac, mac auto sleep, macOS timer, sleep timer app, mac menu bar app, macOS Sonoma app, mac utility app">
-    <meta name="author" content="Nate O'Farrell">
-    <meta name="theme-color" content="#007AFF">
-    <link rel="canonical" href="https://sleepbar.app/">
-
-    <!-- Preconnect to external domains -->
-    <link rel="preconnect" href="https://github.com" crossorigin>
-    <link rel="preconnect" href="https://checkout.dodopayments.com" crossorigin>
-    <link rel="dns-prefetch" href="https://github.com">
-    <link rel="dns-prefetch" href="https://checkout.dodopayments.com">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://sleepbar.app/">
-    <meta property="og:title" content="SleepBar - Beautiful Sleep Timer for Mac">
-    <meta property="og:description" content="A simple and elegant sleep timer for macOS. Set your Mac to sleep at a specific time or after a duration. Perfect for overnight downloads, podcasts, and energy savings.">
-    <meta property="og:image" content="https://sleepbar.app/media/app.png">
-    <meta property="og:site_name" content="SleepBar">
-    <meta property="og:locale" content="en_US">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://sleepbar.app/">
-    <meta name="twitter:title" content="SleepBar - Beautiful Sleep Timer for Mac">
-    <meta name="twitter:description" content="A simple and elegant sleep timer for macOS. Set your Mac to sleep at a specific time or after a duration.">
-    <meta name="twitter:image" content="https://sleepbar.app/media/app.png">
-
-    <!-- Favicon -->
-    <link rel="icon" href="media/icon.png" type="image/png">
-    <link rel="apple-touch-icon" href="media/icon.png">
-
-    <!-- Critical Resources (load in priority order) -->
-    <link rel="preload" as="image" href="media/app.webp" type="image/webp" fetchpriority="high">
-
-    <!-- Inlined CSS for instant render (eliminates 160ms render-blocking request) -->
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            /* Dark Mode (Default) */
-            --primary-color: #0A84FF;
-            --secondary-color: #64D2FF;
-            --text-primary: #FFFFFF;
-            --text-secondary: #A1A1A6;
-            --background: #000000;
-            --background-elevated: #1C1C1E;
-            --card-bg: rgba(28, 28, 30, 0.9);
-            --card-border: rgba(255, 255, 255, 0.1);
-            --glass-bg: rgba(28, 28, 30, 0.7);
-            --header-bg: rgba(0, 0, 0, 0.8);
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: var(--background);
-            color: var(--text-primary);
-            line-height: 1.6;
-        }
-
-        /* Header */
-        header {
-            background: var(--header-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--card-border);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        nav {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .logo-icon {
-            width: 120px;
-            height: 120px;
-            border-radius: 24px;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            align-items: center;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: var(--text-secondary);
-            font-weight: 500;
-            transition: color 0.2s;
-        }
-
-        .nav-links a:hover {
-            color: var(--primary-color);
-        }
-
-        /* Buttons */
-        .cta-button {
-            background: var(--primary-color);
-            color: white !important;
-            padding: 0.5rem 1.5rem;
-            border-radius: 12px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .cta-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
-        }
-
-        .primary-button {
-            display: inline-block;
-            background: var(--primary-color);
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .primary-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.3);
-        }
-
-        .primary-button.large {
-            padding: 1.2rem 2.5rem;
-            font-size: 1.1rem;
-        }
-
-        .secondary-button {
-            display: inline-block;
-            background: var(--card-bg);
-            color: var(--primary-color);
-            padding: 1rem 2rem;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 600;
-            border: 2px solid var(--card-border);
-            transition: all 0.2s;
-            backdrop-filter: blur(10px);
-        }
-
-        .secondary-button:hover {
-            background: var(--primary-color);
-            color: white;
-            border-color: var(--primary-color);
-        }
-
-        /* Hero Section */
-        .hero {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 6rem 2rem;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .hero-content h1 {
-            font-size: 4rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .tagline {
-            font-size: 1.5rem;
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .trial-info {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        /* App Preview */
-        .app-preview {
-            perspective: 1000px;
-        }
-
-        .app-screenshot {
-            max-width: 75%;
-            height: auto;
-            border-radius: 20px;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
-            transform: rotateY(-5deg) rotateX(2deg);
-            transition: transform 0.5s ease;
-        }
-
-        .app-screenshot:hover {
-            transform: rotateY(0deg) rotateX(0deg);
-        }
-
-        /* Features Section */
-        .features {
-            background: var(--background-elevated);
-            padding: 6rem 2rem;
-        }
-
-        .features h2 {
-            text-align: center;
-            font-size: 3rem;
-            margin-bottom: 3rem;
-        }
-
-        .features-grid {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-        }
-
-        .feature {
-            background: var(--glass-bg);
-            padding: 2rem;
-            border-radius: 16px;
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(10px);
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-        }
-
-        .feature:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(10, 132, 255, 0.2);
-            border-color: var(--primary-color);
-        }
-
-        .feature-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .feature h3 {
-            font-size: 1.5rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .feature p {
-            color: var(--text-secondary);
-        }
-
-        /* Changelog Section */
-        .changelog {
-            background: var(--background);
-            padding: 6rem 2rem;
-        }
-
-        .changelog h2 {
-            text-align: center;
-            font-size: 3rem;
-            margin-bottom: 3rem;
-        }
-
-        .changelog-container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .changelog-entry {
-            background: var(--glass-bg);
-            border-radius: 16px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(10px);
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-        }
-
-        .changelog-entry:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(10, 132, 255, 0.2);
-            border-color: var(--primary-color);
-        }
-
-        .version-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.5rem;
-        }
-
-        .version-number {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        .version-date {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        .version-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-        }
-
-        .changelog-list {
-            list-style: none;
-            margin-top: 1rem;
-        }
-
-        .changelog-list li {
-            padding: 0.5rem 0;
-            font-size: 1rem;
-            line-height: 1.6;
-            color: var(--text-secondary);
-        }
-
-        .changelog-list li::before {
-            content: '';
-            display: inline-block;
-            width: 4px;
-            height: 4px;
-            background: var(--primary-color);
-            border-radius: 50%;
-            margin-right: 0.75rem;
-            vertical-align: middle;
-        }
-
-        .changelog-list li strong {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
-
-        .changelog-list li code {
-            background: rgba(10, 132, 255, 0.15);
-            color: var(--primary-color);
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
-            font-size: 0.9em;
-        }
-
-        .changelog-list li a {
-            color: var(--primary-color);
-            text-decoration: none;
-            transition: opacity 0.2s;
-        }
-
-        .changelog-list li a:hover {
-            opacity: 0.8;
-            text-decoration: underline;
-        }
-
-        .changelog-subsection {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-top: 1rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .loading {
-            text-align: center;
-            color: var(--text-secondary);
-            padding: 2rem;
-        }
-
-        /* Download Section */
-        .download {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 6rem 2rem;
-            text-align: center;
-        }
-
-        .download h2 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .download p {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-        }
-
-        .system-requirements {
-            margin-top: 1rem;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .brew-install {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            max-width: 100%;
-            margin-bottom: 1rem;
-            padding: 0.6rem 0.6rem 0.6rem 1rem;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-        }
-
-        .brew-install code {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            color: var(--text-primary);
-            white-space: nowrap;
-            overflow-x: auto;
-        }
-
-        .brew-install button {
-            flex-shrink: 0;
-            padding: 0.4rem 0.8rem;
-            background: var(--background-elevated);
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            color: var(--text-primary);
-            font-size: 0.85rem;
-            cursor: pointer;
-        }
-
-        .brew-install button:hover {
-            border-color: var(--primary-color);
-        }
-
-        .download .brew-install {
-            margin-top: 1.5rem;
-        }
-
-        /* Pricing Section */
-        .pricing {
-            background: var(--background);
-            padding: 6rem 2rem;
-            text-align: center;
-        }
-
-        .pricing h2 {
-            font-size: 3rem;
-            margin-bottom: 3rem;
-        }
-
-        .pricing-card {
-            max-width: 400px;
-            margin: 0 auto;
-            background: var(--glass-bg);
-            padding: 3rem;
-            border-radius: 20px;
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 10px 40px rgba(10, 132, 255, 0.1);
-        }
-
-        .price {
-            font-size: 4rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 0.5rem;
-        }
-
-        .price-subtext {
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-        }
-
-        .features-list {
-            list-style: none;
-            margin-bottom: 2rem;
-            text-align: left;
-        }
-
-        .features-list li {
-            padding: 0.5rem 0;
-            font-size: 1.1rem;
-        }
-
-        /* FAQ Section */
-        .faq {
-            background: var(--background-elevated);
-            padding: 6rem 2rem;
-        }
-
-        .faq h2 {
-            text-align: center;
-            font-size: 3rem;
-            margin-bottom: 3rem;
-        }
-
-        .faq-container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .faq-item {
-            background: var(--glass-bg);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(10px);
-            transition: all 0.2s;
-            cursor: pointer;
-        }
-
-        .faq-item:hover {
-            border-color: var(--primary-color);
-            box-shadow: 0 4px 12px rgba(10, 132, 255, 0.2);
-        }
-
-        .faq-item[open] {
-            border-color: var(--primary-color);
-        }
-
-        .faq-item summary {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            cursor: pointer;
-            list-style: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .faq-item summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .faq-item summary::after {
-            content: '+';
-            font-size: 1.5rem;
-            color: var(--primary-color);
-            transition: transform 0.3s;
-        }
-
-        .faq-item[open] summary::after {
-            transform: rotate(45deg);
-        }
-
-        .faq-item p {
-            margin-top: 1rem;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* Footer */
-        footer {
-            background: var(--background-elevated);
-            color: var(--text-primary);
-            padding: 3rem 2rem;
-            text-align: center;
-            border-top: 1px solid var(--card-border);
-        }
-
-        .footer-links {
-            margin-top: 1rem;
-            display: flex;
-            gap: 2rem;
-            justify-content: center;
-        }
-
-        .footer-links a {
-            color: white;
-            text-decoration: none;
-            opacity: 0.8;
-            transition: opacity 0.2s;
-        }
-
-        .footer-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .footer-link svg {
-            transition: transform 0.2s;
-        }
-
-        .footer-links a:hover {
-            opacity: 1;
-        }
-
-        .footer-link:hover svg {
-            transform: translateY(-2px);
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            /* Navigation */
-            nav {
-                padding: 1rem 1.5rem;
-                flex-wrap: wrap;
-                gap: 1rem;
-            }
-
-            .logo {
-                font-size: 1.25rem;
-            }
-
-            .nav-links {
-                gap: 1rem;
-                font-size: 0.9rem;
-                width: 100%;
-                justify-content: center;
-                flex-wrap: wrap;
-            }
-
-            .cta-button {
-                padding: 0.5rem 1rem;
-                font-size: 0.9rem;
-            }
-
-            /* Hero */
-            .hero {
-                grid-template-columns: 1fr;
-                padding: 2rem 1.5rem;
-                gap: 2rem;
-            }
-
-            .hero-content h1 {
-                font-size: 2.5rem;
-            }
-
-            .tagline {
-                font-size: 1.1rem;
-            }
-
-            .hero-buttons {
-                flex-direction: column;
-                gap: 0.75rem;
-            }
-
-            .primary-button,
-            .secondary-button {
-                width: 100%;
-                text-align: center;
-                padding: 1rem 1.5rem;
-            }
-
-            .app-screenshot {
-                max-width: 100%;
-                transform: none;
-            }
-
-            /* Sections */
-            .features,
-            .changelog,
-            .download,
-            .pricing,
-            .faq {
-                padding: 3rem 1.5rem;
-            }
-
-            .features h2,
-            .changelog h2,
-            .download h2,
-            .pricing h2,
-            .faq h2 {
-                font-size: 2rem;
-            }
-
-            .brew-install {
-                font-size: 0.85rem;
-            }
-
-            .faq-item summary {
-                font-size: 1rem;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-            }
-
-            .feature-icon {
-                font-size: 2.5rem;
-            }
-
-            /* Pricing */
-            .pricing-card {
-                max-width: 100%;
-            }
-
-            /* Footer */
-            footer {
-                padding: 2rem 1.5rem;
-            }
-
-            .footer-links {
-                flex-direction: column;
-                gap: 1rem;
-                align-items: center;
-            }
-        }
-    </style>
-
-    <!-- Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "SleepBar",
-      "operatingSystem": "macOS 14.0 or later",
-      "applicationCategory": "UtilitiesApplication",
-      "offers": {
-        "@type": "Offer",
-        "price": "4.20",
-        "priceCurrency": "USD"
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "5",
-        "ratingCount": "1"
-      },
-      "description": "A simple and elegant sleep timer for macOS. Set your Mac to sleep at a specific time or after a duration.",
-      "screenshot": "https://sleepbar.app/media/app.png",
-      "downloadUrl": "https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg",
-      "softwareVersion": "1.0",
-      "author": {
-        "@type": "Person",
-        "name": "Nate O'Farrell"
-      },
-      "publisher": {
-        "@type": "Organization",
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SleepBar — Sleep timer for Mac</title>
+  <meta name="description" content="Put your Mac or just its display to sleep after a countdown, at bedtime, or when your episode ends. Try SleepBar free for 7 days. $4.20 once for up to 3 Macs.">
+  <meta name="theme-color" content="#030924">
+  <link rel="describedby" href="/llms.txt" type="text/plain">
+  <link rel="alternate" href="/index.md" type="text/markdown">
+  <link rel="canonical" href="https://sleepbar.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sleepbar.app/">
+  <meta property="og:title" content="SleepBar — Sleep timer for Mac">
+  <meta property="og:description" content="You drift off. So does your Mac. Try it free for 7 days or buy once for $4.20.">
+  <meta property="og:image" content="https://sleepbar.app/media/share.jpg">
+  <meta property="og:image:alt" content="SleepBar’s menu bar sleep timer over a moonlit mountain lake">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="SleepBar">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="media/moon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="media/icon.png">
+  <link rel="preload" as="image" href="media/twilight.webp" fetchpriority="high">
+  <link rel="preload" as="font" href="media/fonts/instrument-serif-latin-400-italic.woff2" crossorigin>
+  <link rel="preload" as="font" href="media/fonts/dm-sans-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="site.js"></script>
+  <script defer src="scene.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://sleepbar.app/#website",
         "name": "SleepBar",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://sleepbar.app/media/icon.png"
-        }
-      }
-    }
-    </script>
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "SleepBar",
-      "url": "https://sleepbar.app",
-      "logo": "https://sleepbar.app/media/icon.png",
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "email": "hi@sleepbar.app",
-        "contactType": "Customer Support"
+        "url": "https://sleepbar.app/",
+        "inLanguage": "en"
       },
-      "sameAs": [
-        "https://github.com/nateships/sleepbar"
-      ]
-    }
-    </script>
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is SleepBar?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "SleepBar is a Mac sleep timer app that allows you to schedule your macOS computer to sleep automatically after a set duration or at a specific time. It's perfect for listening to music before bed, managing overnight downloads, or saving energy."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does SleepBar work on my Mac?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "SleepBar requires macOS 14.0 (Sonoma) or later. It works on all modern Macs including MacBook Air, MacBook Pro, iMac, Mac Mini, Mac Studio, and Mac Pro running compatible versions of macOS."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is there a free trial?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes! SleepBar offers a 7-day free trial with full access to all features. No credit card is required to start your trial. Simply download and start using the app."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What's the difference between system sleep and display sleep?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "System sleep puts your entire Mac into a low-power state, closing all apps and stopping all processes. Display sleep only turns off your screen while keeping your Mac running, perfect for downloads or background tasks."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I use SleepBar on multiple Macs?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes! Your $4.20 one-time purchase license allows you to use SleepBar on up to 3 Macs. The license includes lifetime updates at no additional cost."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I cancel a sleep timer once it's set?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Simply click the SleepBar icon in your menu bar and you'll see options to cancel or modify your active timer. You'll also receive a notification 1 minute before sleep with the option to cancel."
-          }
-        }
-      ]
-    }
-    </script>
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://sleepbar.app/#software",
+        "image": "https://sleepbar.app/media/icon.png",
+        "screenshot": "https://sleepbar.app/media/app.png",
+        "sameAs": "https://github.com/nateships/sleepbar",
+        "name": "SleepBar",
+        "url": "https://sleepbar.app/",
+        "operatingSystem": "macOS 14.0 or later",
+        "applicationCategory": "UtilitiesApplication",
+        "offers": {"@type": "Offer", "price": "4.20", "priceCurrency": "USD", "url": "https://sleepbar.app/purchase"},
+        "description": "A menu bar sleep timer for Mac with countdowns, exact times, and a timer based on the current media item.",
+        "downloadUrl": "https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg",
+        "author": {"@type": "Person", "name": "Nate O'Farrell"}
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-    <header>
-        <nav>
-            <div class="logo">
-                <picture>
-                    <source srcset="media/icon.webp" type="image/webp">
-                    <img src="media/icon.png" alt="SleepBar Mac Sleep Timer App Logo" class="logo-icon" width="120" height="120">
-                </picture>
-                SleepBar
-            </div>
-            <div class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#changelog">Changelog</a>
-                <a href="#download">Download</a>
-                <a href="/purchase" class="cta-button">Buy $4.20</a>
-            </div>
-        </nav>
-    </header>
+  <a class="skip" href="#blume-content">Skip to content</a>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="/"><img src="media/moon.svg" width="33" height="33" alt="">SleepBar</a>
+      <div id="links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="#changelog">Changelog</a>
+      </div>
+      <a class="button primary small" href="/purchase">Buy for $4.20</a>
+      <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+    </nav>
+  </header>
 
-    <main>
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="hero-content">
-                <h1>SleepBar - Mac Sleep Timer</h1>
-                <p class="tagline">A simple and elegant sleep timer for macOS. Schedule your Mac to sleep automatically.</p>
-                <div class="hero-buttons">
-                    <a href="https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg" class="primary-button">
-                        Download Free Trial
-                    </a>
-                    <a href="/purchase" class="secondary-button">
-                        Buy Now - $4.20
-                    </a>
-                </div>
-                <div class="brew-install">
-                    <code>brew install --cask nateships/tap/sleepbar</code>
-                    <button type="button" aria-label="Copy Homebrew command"
-                        onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(() => { this.textContent = 'Copied'; setTimeout(() => { this.textContent = 'Copy'; }, 1500); })">Copy</button>
-                </div>
-                <p class="trial-info">7-day free trial • macOS 14.0+</p>
-            </div>
-            <div class="hero-image">
-                <div class="app-preview">
-                    <picture>
-                        <source srcset="media/app.webp" type="image/webp">
-                        <img src="media/app.png"
-                             alt="SleepBar macOS menu bar app interface showing sleep timer options with quick presets, custom duration, and scheduled sleep time controls"
-                             class="app-screenshot"
-                             width="662"
-                             height="1330"
-                             loading="eager"
-                             fetchpriority="high">
-                    </picture>
-                </div>
-            </div>
-        </section>
-
-        <!-- Features Section -->
-        <section id="features" class="features">
-            <h2>Mac Sleep Timer Features</h2>
-            <div class="features-grid">
-                <div class="feature">
-                    <div class="feature-icon">⏱️</div>
-                    <h3>Quick Sleep Timers</h3>
-                    <p>Preset timer options for 15, 30, 60, and 120 minutes. Set your Mac sleep timer with one click.</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">🎯</div>
-                    <h3>Custom Duration Timer</h3>
-                    <p>Set a custom sleep timer for any duration you need with hours and minutes precision. Perfect for podcasts and music.</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">🕐</div>
-                    <h3>Schedule Specific Time</h3>
-                    <p>Schedule your Mac to sleep at a specific time. Perfect for overnight downloads and long-running tasks.</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">💻</div>
-                    <h3>Flexible Sleep Modes</h3>
-                    <p>Choose between putting your entire macOS system to sleep or just the display. Save energy your way.</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">⚠️</div>
-                    <h3>Pre-Sleep Warning Notification</h3>
-                    <p>Get notified 1 minute before sleep with options to cancel or extend the timer. Never lose unsaved work.</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">✨</div>
-                    <h3>Beautiful Native Design</h3>
-                    <p>Follows Apple's liquid glass design principles for a modern, native macOS feel. Built for macOS Sonoma and later.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Changelog Section -->
-        <section id="changelog" class="changelog">
-            <h2>What's New</h2>
-            <div class="changelog-container" id="changelog-content">
-                <div class="loading">Loading changelog...</div>
-            </div>
-        </section>
-
-        <!-- Download Section -->
-        <section id="download" class="download">
-            <h2>Download SleepBar for Mac</h2>
-            <p>Try the best Mac sleep timer app free for 7 days. No credit card required.</p>
-            <div class="download-buttons">
-                <a href="https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg" class="primary-button large">
-                    Download for macOS
-                </a>
-            </div>
-            <div class="brew-install">
-                <code>brew install --cask nateships/tap/sleepbar</code>
-                <button type="button" aria-label="Copy Homebrew command"
-                    onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(() => { this.textContent = 'Copied'; setTimeout(() => { this.textContent = 'Copy'; }, 1500); })">Copy</button>
-            </div>
-            <p class="system-requirements">Requires macOS 14.0 (Sonoma) or later</p>
-        </section>
-
-        <!-- Pricing Section -->
-        <section class="pricing">
-            <h2>Simple One-Time Pricing</h2>
-            <div class="pricing-card">
-                <div class="price">$4.20</div>
-                <p class="price-subtext">One-time purchase</p>
-                <ul class="features-list">
-                    <li>✓ 7-day free trial</li>
-                    <li>✓ Lifetime updates</li>
-                    <li>✓ All features included</li>
-                    <li>✓ Use on 3 Macs</li>
-                </ul>
-                <a href="/purchase" class="primary-button">
-                    Purchase License
-                </a>
-            </div>
-        </section>
-
-        <!-- FAQ Section -->
-        <section class="faq">
-            <h2>Frequently Asked Questions</h2>
-            <div class="faq-container">
-                <details class="faq-item">
-                    <summary>What is SleepBar?</summary>
-                    <p>SleepBar is a Mac sleep timer app that allows you to schedule your macOS computer to sleep automatically after a set duration or at a specific time. It's perfect for listening to music before bed, managing overnight downloads, or saving energy.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Does SleepBar work on my Mac?</summary>
-                    <p>SleepBar requires macOS 14.0 (Sonoma) or later. It works on all modern Macs including MacBook Air, MacBook Pro, iMac, Mac Mini, Mac Studio, and Mac Pro running compatible versions of macOS.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Is there a free trial?</summary>
-                    <p>Yes! SleepBar offers a 7-day free trial with full access to all features. No credit card is required to start your trial. Simply download and start using the app.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>What's the difference between system sleep and display sleep?</summary>
-                    <p>System sleep puts your entire Mac into a low-power state, closing all apps and stopping all processes. Display sleep only turns off your screen while keeping your Mac running, perfect for downloads or background tasks.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Can I use SleepBar on multiple Macs?</summary>
-                    <p>Yes! Your $4.20 one-time purchase license allows you to use SleepBar on up to 3 Macs. The license includes lifetime updates at no additional cost.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>How do I cancel a sleep timer once it's set?</summary>
-                    <p>Simply click the SleepBar icon in your menu bar and you'll see options to cancel or modify your active timer. You'll also receive a notification before sleep with the option to cancel.</p>
-                </details>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <p>&copy; 2025 Nate O'Farrell. All rights reserved.</p>
-        <div class="footer-links">
-            <a href="mailto:hi@sleepbar.app" class="footer-link">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                    <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-                Contact
-            </a>
-            <a href="https://github.com/nateships/sleepbar" class="footer-link">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                </svg>
-                GitHub
-            </a>
-            <a href="/privacy" class="footer-link">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
-                Privacy
-            </a>
+  <main id="blume-content">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+      <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></symbol>
+      <symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></symbol>
+      <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-14v8m4-11v14m4-9v4"/></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+      <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.2 1c.1 1.3-.4 2.6-1.2 3.6-.9 1.1-2.2 1.9-3.6 1.8-.1-1.4.5-2.7 1.3-3.6.9-1 2.3-1.7 3.5-1.8ZM21 17.1c-.5 1.4-1.1 2.5-2 3.8-1 1.4-1.9 2.1-3.1 2.1s-1.8-.8-3.6-.8-2.3.8-3.6.8-2.3-1-3.3-2.4C2.8 17 1.5 11 4.8 8.1c1.2-1 2.4-1.4 3.7-1.4 1.5 0 2.8.9 3.8.9s2.6-1.1 4.4-1c1.7.1 3.1.8 4.1 2.2-3.6 2.2-3.2 6.8.2 8.3Z"/></symbol>
+    </svg>
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap intro">
+        <div class="pitch">
+          <div class="scene">
+            <img class="landscape" src="media/twilight.webp" fetchpriority="high" alt="">
+            <button class="motion" type="button" aria-label="Pause background animation" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            </button>
+          </div>
+          <p class="platform"><svg aria-hidden="true"><use href="#apple"/></svg> Sleep timer for Mac</p>
+          <h1 id="headline">You drift off.<br><em>So does your Mac.</em></h1>
+          <p class="lead">Set a timer, pick a bedtime, or let your Mac sleep when your episode ends. All from your menu bar.</p>
+          <div class="actions">
+            <a class="button primary" href="/purchase">Buy SleepBar · $4.20<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="button ghost" href="https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg"><svg aria-hidden="true"><use href="#down"/></svg>Try free for 7 days</a>
+          </div>
+          <p class="terms">One-time purchase <span>·</span> Lifetime updates <span>·</span> Up to 3 Macs</p>
         </div>
-    </footer>
 
-    <script>
-        // Fetch and parse CHANGELOG.md
-        async function loadChangelog() {
-            try {
-                const response = await fetch('CHANGELOG.md');
-                const text = await response.text();
+        <div class="demo" role="region" aria-label="Interactive SleepBar preview with a simulated clock" hidden>
+          <div class="menubar">
+            <button type="button" class="menu-icon" aria-label="Try it out with a five-second timer">
+              <img src="media/moon.svg" alt="" width="36" height="24">
+              <span class="hint">Try it out
+                <svg viewBox="0 0 77 46"><path d="M2 3Q17 44 72 27m-16-7 17 6-10 14"/></svg>
+              </span>
+            </button>
+            <svg viewBox="0 0 26 16"><rect x="1" y="2" width="21" height="12" rx="3" opacity=".75"/><path d="M25 7v2"/><rect fill="currentColor" stroke="none" x="3" y="4" width="16" height="8" rx="1.5"/></svg>
+            <svg viewBox="0 0 24 18" style="stroke-width:3"><path d="M2 5Q12-3 22 5M5.5 9Q12 4 18.5 9M9 13Q12 11 15 13M12 16h0"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="4"/><circle cx="17" cy="6" r="1.5" fill="currentColor"/><rect x="2" y="14" width="20" height="8" rx="4" fill="currentColor"/><circle cx="7" cy="18" r="2.6" fill="#121939" stroke="none"/></svg>
+            <span id="menu-time">10:30 PM</span>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><img src="media/moon.svg" width="23" height="23" alt="">SleepBar</div>
+            <div id="options">
+              <div class="presets">
+                <button data-minutes="15"><svg aria-hidden="true"><use href="#clock"/></svg>15m <small class="target"></small></button>
+                <button data-minutes="30"><svg aria-hidden="true"><use href="#clock"/></svg>30m <small class="target"></small></button>
+                <button data-minutes="60"><svg aria-hidden="true"><use href="#clock"/></svg>1h <small class="target"></small></button>
+                <button data-minutes="120"><svg aria-hidden="true"><use href="#clock"/></svg>2h <small class="target"></small></button>
+              </div>
+              <button class="media" data-minutes="23"><svg aria-hidden="true"><use href="#wave"/></svg><span>When media ends<small>Night Waves · Podcasts</small></span><span>23m<small class="target"></small></span></button>
+              <button class="custom-open"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 5 5 5-5 5"/></svg>Custom Timer</button>
+              <div class="mode">
+                <div id="mode-label">Sleep Mode</div>
+                <div class="segments" role="group" aria-labelledby="mode-label">
+                  <button aria-pressed="true">System</button>
+                  <button aria-pressed="false">Display Only</button>
+                </div>
+              </div>
+              <label class="alert">Pre-Sleep Alert<input type="checkbox" role="switch" checked></label>
+            </div>
+            <form id="custom" hidden>
+              <button type="button" class="back">‹ All timers</button>
+              <h2 tabindex="-1">Custom Timer</h2>
+              <div class="segments" role="group" aria-label="Custom timer type">
+                <button type="button" aria-pressed="true">Duration</button>
+                <button type="button" aria-pressed="false">Specific Time</button>
+              </div>
+              <div class="fields">
+                <label>Hours<input type="number" name="hours" min="0" max="23" value="0" required></label>
+                <label>Minutes<input type="number" name="minutes" min="0" max="59" value="45" required></label>
+              </div>
+              <label class="fields" hidden>Sleep at<input type="time" name="bedtime" value="23:30" required disabled></label>
+              <button class="start">Start Timer</button>
+            </form>
+            <div id="countdown" hidden>
+              <h2 tabindex="-1"></h2>
+              <strong role="timer"></strong>
+              <p aria-live="polite"></p>
+              <div class="extensions" role="group" aria-label="Extend timer">
+                <button data-add="5">+5m</button><button data-add="10">+10m</button>
+                <button data-add="30">+30m</button><button data-add="60">+1h</button>
+              </div>
+              <button class="cancel">Cancel Timer</button>
+              <button class="fast-forward">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6l8 6-8 6ZM13 6l8 6-8 6Z"/></svg>
+                Skip to final seconds
+              </button>
+              <small>Demo only. Your Mac won’t go to sleep.</small>
+            </div>
+            <div id="sleeping" hidden>
+              <div class="nightfall"><img src="media/moon.svg" width="48" height="48" alt=""></div>
+              <h2 tabindex="-1"></h2>
+              <p></p>
+              <a href="/purchase" class="button primary small">Buy SleepBar · $4.20</a>
+              <button class="restart">Try another timer</button>
+            </div>
+          </div>
+        </div>
+        <noscript><img class="fallback" src="media/app.webp" alt="SleepBar’s menu bar controls" width="300"></noscript>
+      </div>
+    </section>
 
-                const container = document.getElementById('changelog-content');
-                container.innerHTML = parseChangelog(text);
-            } catch (error) {
-                console.error('Error loading changelog:', error);
-                document.getElementById('changelog-content').innerHTML =
-                    '<p style="text-align: center; color: var(--text-light);">Unable to load changelog. Please visit our <a href="https://github.com/nateships/sleepbar/releases">releases page</a>.</p>';
-            }
-        }
+    <section id="features" class="wrap section">
+      <p class="kicker">Features</p>
+      <h2>When should your Mac <em>sleep?</em></h2>
+      <div class="features">
+        <article>
+          <div class="illustration episode" aria-hidden="true">
+            <svg><use href="#wave"/></svg>
+            <div><b>Night Waves</b><div class="track"></div>23 min left</div>
+          </div>
+          <h3>When the episode ends</h3>
+          <p>Skip the bedtime math. SleepBar uses the time left in Now Playing to set a timer for the end of your show, podcast, or song.</p>
+        </article>
+        <article>
+          <div class="illustration bedtime" aria-hidden="true"><img src="media/moon.svg" alt="" width="34" height="34">11:30 <small>PM</small></div>
+          <h3>At your usual bedtime</h3>
+          <p>Pick a time or start a countdown in one click. Still awake when the alert appears? Add a few minutes or cancel.</p>
+        </article>
+        <article>
+          <div class="illustration display" aria-hidden="true"><svg><use href="#screen"/></svg>Display Only <svg><use href="#tick"/></svg></div>
+          <h3>Just the screen, please</h3>
+          <p>Listening in the dark or waiting on a download? Turn off the display without asking the whole Mac to sleep.</p>
+        </article>
+      </div>
+    </section>
 
-        // Convert inline markdown to HTML
-        function parseInlineMarkdown(text) {
-            return text
-                // Bold: **text** or __text__
-                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-                .replace(/__(.+?)__/g, '<strong>$1</strong>')
-                // Italic: *text* or _text_
-                .replace(/\*(.+?)\*/g, '<em>$1</em>')
-                .replace(/_(.+?)_/g, '<em>$1</em>')
-                // Inline code: `code`
-                .replace(/`(.+?)`/g, '<code>$1</code>')
-                // Links: [text](url)
-                .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
-        }
+    <section id="pricing" class="wrap section">
+      <div class="offer">
+        <p class="kicker">Pricing</p>
+        <h2>Buy once. <em>Sleep easy.</em></h2>
+        <p>All features, lifetime updates, and up to 3 Macs for $4.20.</p>
+        <a class="button primary" href="/purchase">Buy SleepBar · $4.20 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div id="download">
+          <a href="https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg"><svg aria-hidden="true"><use href="#down"/></svg> Download the 7-day free trial</a>
+          <p>No card required · macOS 14 Sonoma or later</p>
+          <div class="brew"><code>brew install --cask nateships/tap/sleepbar</code><button aria-label="Copy Homebrew command" aria-live="polite">Copy</button></div>
+        </div>
+      </div>
+    </section>
 
-        function parseChangelog(markdown) {
-            const lines = markdown.split('\n');
-            let html = '';
-            let currentVersion = null;
-            let currentSection = null;
-            let inList = false;
+    <section id="faq" class="wrap section split">
+      <div>
+        <p class="kicker">FAQ</p>
+        <h2>Still <em>awake?</em></h2>
+        <p>Send questions to <a href="mailto:hi@sleepbar.app">hi@sleepbar.app</a>.</p>
+      </div>
+      <div class="questions">
+        <details>
+          <summary>Will SleepBar work on my Mac?</summary>
+          <p>SleepBar runs on macOS 14 Sonoma or later. The <a href="#download">download</a> is developer-signed and Apple-notarized. You can also install it through Homebrew.</p>
+        </details>
+        <details>
+          <summary>How does “When media ends” work?</summary>
+          <p>Look for it in the menu while something is playing. Your player needs to share the title, duration, and playback position with macOS, with more than a minute left. SleepBar sets the end time when you click. If you pause, skip, or change speed, set the timer again. For live streams, choose a countdown instead.</p>
+        </details>
+        <details>
+          <summary>Will it close my apps?</summary>
+          <p>System sleep leaves your apps open and pauses most work. SleepBar attempts to eject removable drives first. Display Only turns the screen off and leaves your Mac’s normal power settings in control of system sleep.</p>
+        </details>
+        <details>
+          <summary>Can I change my mind after starting a timer?</summary>
+          <p>Click SleepBar in the menu bar to cancel or extend the countdown. You can also turn on the pre-sleep alert to get a reminder before time runs out.</p>
+        </details>
+        <details>
+          <summary>What happens after the trial?</summary>
+          <p>You get every feature for 7 days. There’s no automatic charge. To keep using SleepBar, <a href="/purchase">buy a license for $4.20</a> and enter your checkout email and license key in the app.</p>
+        </details>
+        <details>
+          <summary>Can I move my license to a new Mac?</summary>
+          <p>Yes. You can use one license on up to 3 Macs at a time. Deactivate the old Mac in About SleepBar, then activate the new one with the same license key.</p>
+        </details>
+      </div>
+    </section>
 
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i].trim();
-
-                // Skip header and intro
-                if (line.startsWith('# Changelog') ||
-                    line.startsWith('All notable changes') ||
-                    line.startsWith('The format is based') ||
-                    line.startsWith('[1.0.0]: https://') ||
-                    line === '---' ||
-                    line === '') {
-                    continue;
-                }
-
-                // Stop at "Future Releases"
-                if (line.startsWith('## Future Releases')) {
-                    break;
-                }
-
-                // Version header, either form:
-                //   ## [1.0.0] - 01-31-2026
-                //   ## [1.3.0](https://github.com/.../compare/v1.2.0...v1.3.0) (2026-09-20)
-                if (line.startsWith('## [')) {
-                    // Close previous version
-                    if (inList) {
-                        html += '</ul>';
-                        inList = false;
-                    }
-                    if (currentVersion) {
-                        html += '</div>';
-                    }
-
-                    // Parse version and date
-                    const versionMatch = line.match(/## \[([^\]]+)\](?:\([^)]*\))?\s*(?:-\s*(.+)|\((.+)\))/);
-                    if (versionMatch) {
-                        const version = versionMatch[1];
-                        const date = versionMatch[2] || versionMatch[3];
-
-                        html += `<div class="changelog-entry">
-                            <div class="version-header">
-                                <span class="version-number">Version ${version}</span>
-                                <span class="version-date">${date}</span>
-                            </div>`;
-
-                        currentVersion = version;
-                    }
-                }
-                // Section header with emoji: ### 🎉 Initial Release
-                else if (line.startsWith('### ')) {
-                    if (inList) {
-                        html += '</ul>';
-                        inList = false;
-                    }
-
-                    const sectionText = line.replace('### ', '');
-                    html += `<div class="version-badge">${parseInlineMarkdown(sectionText)}</div>`;
-                    currentSection = sectionText;
-                }
-                // Subsection: #### Added
-                else if (line.startsWith('#### ')) {
-                    if (inList) {
-                        html += '</ul>';
-                        inList = false;
-                    }
-
-                    const subsectionText = line.replace('#### ', '');
-                    html += `<div class="changelog-subsection">${parseInlineMarkdown(subsectionText)}</div>`;
-                }
-                // List items: "- Item text" or "* Item text" (release-please)
-                else if (/^[-*] /.test(line)) {
-                    if (!inList) {
-                        html += '<ul class="changelog-list">';
-                        inList = true;
-                    }
-
-                    const itemText = line.replace(/^[-*] /, '');
-                    html += `<li>${parseInlineMarkdown(itemText)}</li>`;
-                }
-            }
-
-            // Close any open tags
-            if (inList) {
-                html += '</ul>';
-            }
-            if (currentVersion) {
-                html += '</div>';
-            }
-
-            return html || '<p style="text-align: center; color: var(--text-light);">No changelog entries yet.</p>';
-        }
-
-        // Load changelog when page loads
-        document.addEventListener('DOMContentLoaded', loadChangelog);
-    </script>
+    <section id="changelog" class="wrap section split">
+      <h2>What’s <em>new</em></h2>
+      <div>
+        <div id="releases"></div>
+        <a href="https://github.com/nateships/sleepbar/releases">View all releases on GitHub ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="/"><img src="media/moon.svg" width="27" height="27" alt="">SleepBar</a>
+    <span>© 2026 Nate O’Farrell</span>
+    <a href="/sleepbar-vs-sleepr">SleepBar vs Sleepr</a>
+    <a href="https://github.com/nateships/sleepbar">GitHub</a>
+    <a href="mailto:hi@sleepbar.app">Contact</a>
+    <a href="/privacy">Privacy</a>
+  </footer>
 </body>
 </html>

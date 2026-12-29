@@ -1,7 +1,7 @@
 # SleepBar
 
 <p align="center">
-  <img src="site/media/app.png" alt="SleepBar Interface" width="450">
+  <img src="site/media/app.png" alt="SleepBar timer and Now Playing controls" width="344">
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@ SleepBar is a menu bar app that puts your Mac to sleep after a duration or at a 
 - **Quick Timers**: Preset options for 15, 30, 60, and 120 minutes
 - **Custom Duration**: Set any duration with hours and minutes
 - **Specific Time**: Schedule sleep for an exact time
-- **When Media Ends**: Sleep when the video or track playing in any app finishes
+- **When Media Ends**: Set a timer using the remaining time reported by a compatible player. Reset it if you pause, seek or change playback speed.
 - **Sleep Modes**: Choose system sleep or display-only sleep
 - **Pre-Sleep Warning**: Configurable alert before sleep, with snooze and Sleep Now
 - **Open at Login**: Start SleepBar when you log in
@@ -223,6 +223,12 @@ sleepbar/
 ├── hk.pkl                         # Git hooks, also run in CI
 └── mise.toml                      # Toolchain pins and tasks
 ```
+
+## Website
+
+Cloudflare Pages serves `site/` directly. After editing the HTML, run `mise run site:seo` and commit the generated Markdown, `llms.txt` and `llms-full.txt` with your changes. Blume reads the main content of each page. Keep the checkout, changelog and appcast redirects in `site/_redirects` intact.
+
+The app icon source is [icon.svg](site/media/icon.svg). Export it at each pixel size in the Xcode app icon catalog and update both website icon formats. The GitHub profile and nateships.dev use 192px WebP copies.
 
 ## Signing Notes
 

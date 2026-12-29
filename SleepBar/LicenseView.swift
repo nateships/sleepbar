@@ -9,6 +9,7 @@ import SwiftUI
 import AppKit
 
 struct LicenseView: View {
+    @Environment(\.colorScheme) private var scheme
     @ObservedObject var licenseManager = LicenseManager.shared
     @Environment(\.dismiss) private var dismiss
 
@@ -19,19 +20,13 @@ struct LicenseView: View {
     @State private var isActivating = false
 
     var body: some View {
+        let palette = SleepPalette(scheme: scheme)
         VStack(spacing: 20) {
             // Header
             VStack(spacing: 8) {
                 Image(systemName: "key.fill")
-                    .font(.system(size: 50))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [.blue, .cyan],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-
+                    .font(.system(size: 38))
+                    .foregroundStyle(palette.moon)
                 Text("Activate SleepBar")
                     .font(.title2)
                     .fontWeight(.bold)
@@ -102,16 +97,12 @@ struct LicenseView: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SleepButtonStyle(kind: .primary))
                 .controlSize(.large)
                 .disabled(licenseKey.isEmpty || email.isEmpty || isActivating)
 
                 HStack(spacing: 20) {
-                    Button("Purchase License") {
-                        if let url = URL(string: "https://sleepbar.app/purchase") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }
+                    PurchaseLink()
                     .buttonStyle(.bordered)
 
                     if licenseManager.isTrialActive {
@@ -125,7 +116,8 @@ struct LicenseView: View {
             .padding(.horizontal, 30)
             .padding(.bottom, 20)
         }
-        .frame(width: 400, height: 450)
+        .frame(width: 400)
+        .background(palette.background)
         .onAppear {
             activateWindow()
         }
