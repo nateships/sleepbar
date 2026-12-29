@@ -1,8 +1,0 @@
-# Safe versions of vulnerable packages that Blume brings in. Remove an override
-# when Blume uses a safe version.
-overrides:
-  "css-what@<8.1.0": "^8.1.0"
-  "domutils@<4.1.0": "^4.1.2"
-  "path-to-regexp@<6.3.0": "^6.3.0"
-  "postcss-selector-parser@<6.1.6": "^6.1.6"
-  "tar@<8.0.2": "^8.2.1"

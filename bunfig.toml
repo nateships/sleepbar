@@ -1,0 +1,3 @@
+[install]
+# Match the three-day cooldown for transitive dependencies during resolution.
+minimumReleaseAge = 259200

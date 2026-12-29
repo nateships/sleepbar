@@ -228,17 +228,19 @@ sleepbar/
 
 Edit the Astro pages in `web/pages/` and the shared layout in `web/Layout.astro`. Put unprocessed assets in `web/public/`. Keep the checkout, changelog and appcast redirects in `web/public/_redirects` intact.
 
-Run `mise run site:build` to build locally. Blume generates the sitemap, robots file and page content. `web/publish.ts` preserves the existing extensionless URLs and includes the homepage FAQ in the Markdown and LLM files. The published `site/` folder is generated and ignored by Git.
+Run `mise run site:build` to build locally. Mise reads the Bun version from `package.json`. Bun installs the locked dependencies, runs Blume and publishes the static files. For local development, run `bun run dev` after installation.
+
+Blume generates the sitemap, robots file and page content. `web/publish.ts` preserves the existing extensionless URLs and includes the homepage FAQ in the Markdown and LLM files. The published `site/` folder is generated and ignored by Git.
 
 Cloudflare Pages builds from a clean checkout with these settings.
 
 | Pages setting | Value |
 | --- | --- |
 | Root directory | Leave blank for the repository root |
-| Build command | `if [ -f package.json ]; then pnpm run build; fi` |
+| Build command | `if [ -f package.json ]; then bun run build; fi` |
 | Build output directory | `site` |
 
-The guard lets older branches publish their checked-in site. Once all deployments use Blume, the command can be simplified to `pnpm run build`. Keep the root blank so Pages sees the package manifest and lockfile before `site/` exists.
+The guard lets older branches publish their checked-in site. Keep the root blank so Pages sees `package.json` and `bun.lock` before `site/` exists. The `--bun` flag in the site scripts makes Bun run Blume's CLI even though its launcher requests Node.
 
 The app icon source is [icon.svg](web/public/media/icon.svg). Export it at each pixel size in the Xcode app icon catalog and update both website icon formats. The favicon PNGs and home screen icons in `web/public/` use the matching 32, 64, 256 and 512 pixel app exports. The ICO contains the 16, 32 and 64 pixel exports. The GitHub profile and nateships.dev use 192px WebP copies.
 
