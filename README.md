@@ -62,7 +62,7 @@ Every download is signed with a Developer ID certificate and notarized by Apple.
 
 - **Website**: [sleepbar.nateships.dev](https://sleepbar.nateships.dev)
 - **Changelog**: [CHANGELOG.md](CHANGELOG.md)
-- **Email**: [hi@sleepbar.app](mailto:hi@sleepbar.app)
+- **Email**: [hi@nateships.dev](mailto:hi@nateships.dev)
 - **Issues**: [Report a bug](https://github.com/nateships/sleepbar/issues)
 
 ---
