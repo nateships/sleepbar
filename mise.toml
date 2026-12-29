@@ -63,8 +63,7 @@ run = "scripts/appcast.sh"
 description = "Print the CHANGELOG section for VERSION"
 run = "scripts/release-notes.sh"
 
-[tasks."site:seo"]
-description = "Refresh the static Markdown and llms.txt files with Blume"
-dir = "scripts/seo"
-tools = { aube = "2.13.0", bun = "1.5.0" }
-run = ["aube install --frozen-lockfile --ignore-scripts", "bun generate.ts"]
+[tasks."site:build"]
+description = "Build the Blume site and Cloudflare Pages output"
+tools = { node = "24", pnpm = "10.29.2", bun = "1.5.0" }
+run = ["pnpm install --frozen-lockfile --ignore-scripts", "pnpm run build"]

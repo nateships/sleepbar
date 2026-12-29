@@ -1,48 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Privacy Policy - SleepBar</title>
-    <meta name="description" content="Learn what data SleepBar collects, how to turn off anonymous analytics, and how licenses, payments, and app updates work.">
-    <meta name="robots" content="index, follow">
-    <link rel="describedby" href="/llms.txt" type="text/plain">
-    <link rel="alternate" href="/privacy.md" type="text/markdown">
-    <link rel="canonical" href="https://sleepbar.app/privacy">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://sleepbar.app/privacy">
-    <meta property="og:title" content="Privacy Policy - SleepBar">
-    <meta property="og:description" content="SleepBar privacy policy. Learn how SleepBar handles your data.">
-    <meta property="og:image" content="https://sleepbar.app/media/share.jpg">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:site_name" content="SleepBar">
-
-    <link rel="icon" href="media/moon.svg">
-    <link rel="apple-touch-icon" href="media/icon.png">
-    <link rel="stylesheet" href="styles.css">
-    <script defer src="site.js"></script>
-</head>
-<body>
-  <a class="skip" href="#blume-content">Skip to content</a>
-  <header>
-    <nav class="wrap" aria-label="Main">
-      <a class="brand" href="/"><img src="media/moon.svg" width="33" height="33" alt="">SleepBar</a>
-      <div id="links">
-        <a href="/#features">Features</a>
-        <a href="/#pricing">Pricing</a>
-        <a href="/#faq">FAQ</a>
-        <a href="/#changelog">Changelog</a>
-      </div>
-      <a class="button primary small" href="/purchase">Buy for $4.20</a>
-      <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
-    </nav>
-  </header>
-
+---
+import Layout from "../Layout.astro";
+---
+<Layout
+  path="/privacy"
+  title="Privacy Policy - SleepBar"
+  description="Learn what data SleepBar collects, how to turn off anonymous analytics, and how licenses, payments, and app updates work."
+  socialDescription="SleepBar privacy policy. Learn how SleepBar handles your data."
+>
   <main id="blume-content" class="policy">
         <h1>Privacy Policy</h1>
         <p class="effective-date">Effective November 18, 2026</p>
@@ -99,13 +63,4 @@
         <h2>Contact</h2>
         <p>Questions about this policy? Email <a href="mailto:hi@sleepbar.app">hi@sleepbar.app</a>.</p>
     </main>
-
-  <footer class="wrap">
-    <a class="brand" href="/"><img src="media/moon.svg" width="27" height="27" alt="">SleepBar</a>
-    <span>© 2026 Nate O’Farrell</span>
-    <a href="https://github.com/nateships/sleepbar">GitHub</a>
-    <a href="mailto:hi@sleepbar.app">Contact</a>
-    <a href="/privacy">Privacy</a>
-  </footer>
-</body>
-</html>
+</Layout>

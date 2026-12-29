@@ -1,48 +1,12 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SleepBar vs Sleepr — Mac sleep timers compared</title>
-  <meta name="description" content="Compare SleepBar and Sleepr for Mac. See how they handle podcasts, display sleep, recurring schedules, macOS compatibility, and one-time pricing.">
-  <meta name="theme-color" content="#030924">
-  <link rel="describedby" href="/llms.txt" type="text/plain">
-  <link rel="alternate" href="/sleepbar-vs-sleepr.md" type="text/markdown">
-  <link rel="canonical" href="https://sleepbar.app/sleepbar-vs-sleepr">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://sleepbar.app/sleepbar-vs-sleepr">
-  <meta property="og:title" content="SleepBar vs Sleepr — Mac sleep timers compared">
-  <meta property="og:description" content="Compare episode timers, display sleep, recurring schedules, Mac compatibility, and price.">
-  <meta property="og:image" content="https://sleepbar.app/media/share.jpg">
-  <meta property="og:image:alt" content="SleepBar’s menu bar sleep timer over a moonlit mountain lake">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="SleepBar">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="media/moon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="media/icon.png">
-  <link rel="preload" as="image" href="media/twilight.webp" fetchpriority="high">
-  <link rel="preload" as="font" href="media/fonts/instrument-serif-latin-400-italic.woff2" crossorigin>
-  <link rel="preload" as="font" href="media/fonts/dm-sans-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="site.js"></script>
-</head>
-<body>
-  <a class="skip" href="#blume-content">Skip to content</a>
-  <header>
-    <nav class="wrap" aria-label="Main">
-      <a class="brand" href="/"><img src="media/moon.svg" width="33" height="33" alt="">SleepBar</a>
-      <div id="links">
-        <a href="/#features">Features</a>
-        <a href="/#pricing">Pricing</a>
-        <a href="/#faq">FAQ</a>
-        <a href="/#changelog">Changelog</a>
-      </div>
-      <a class="button primary small" href="/purchase">Buy for $4.20</a>
-      <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
-    </nav>
-  </header>
-
+---
+import Layout from "../Layout.astro";
+---
+<Layout
+  path="/sleepbar-vs-sleepr"
+  title="SleepBar vs Sleepr — Mac sleep timers compared"
+  description="Compare SleepBar and Sleepr for Mac. See how they handle podcasts, display sleep, recurring schedules, macOS compatibility, and one-time pricing."
+  socialDescription="Compare episode timers, display sleep, recurring schedules, Mac compatibility, and price."
+>
   <main id="blume-content" class="comparison">
     <div class="comparison-intro">
       <div class="wrap">
@@ -84,18 +48,10 @@
         <h2>Try SleepBar <em>tonight.</em></h2>
         <p>One $4.20 license covers up to 3 Macs and includes lifetime updates.</p>
         <div class="actions">
-          <a class="button primary" href="/purchase">Buy SleepBar · $4.20</a>
+          <a class="button primary" href="/purchase" data-astro-prefetch="false">Buy SleepBar · $4.20</a>
           <a class="button ghost" href="https://github.com/nateships/sleepbar/releases/latest/download/SleepBar.dmg">Try free for 7 days</a>
         </div>
       </section>
     </div>
   </main>
-  <footer class="wrap">
-    <a class="brand" href="/"><img src="media/moon.svg" width="27" height="27" alt="">SleepBar</a>
-    <span>© 2026 Nate O’Farrell</span>
-    <a href="https://github.com/nateships/sleepbar">GitHub</a>
-    <a href="mailto:hi@sleepbar.app">Contact</a>
-    <a href="/privacy">Privacy</a>
-  </footer>
-</body>
-</html>
+</Layout>
