@@ -16,6 +16,9 @@
 /site.js
   Cache-Control: public, max-age=0, must-revalidate
 
+/scene.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Don't cache HTML pages (so users always get latest)
 /index.html
   Cache-Control: public, max-age=0, must-revalidate

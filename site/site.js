@@ -18,74 +18,6 @@ document.addEventListener('keydown', event => {
   }
 });
 
-function setupScene(scene) {
-  const hero = scene.closest('.hero');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const motion = scene.querySelector('.motion');
-  const effects = document.createElement('div');
-  effects.className = 'starlight';
-  effects.setAttribute('aria-hidden', 'true');
-  scene.prepend(effects);
-  const glow = effects.appendChild(document.createElement('div'));
-  const hideGlow = () => glow.style.opacity = 0;
-  const clearEffects = () => {
-    hideGlow();
-    effects.replaceChildren(glow);
-  };
-  reduced.addEventListener('change', clearEffects);
-  motion.hidden = false;
-  motion.onclick = () => {
-    const paused = scene.classList.toggle('paused');
-    clearEffects();
-    motion.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' background animation');
-    motion.querySelector('path').setAttribute('d', paused ? 'M6 4l13 8-13 8Z' : 'M8 5v14M16 5v14');
-  };
-
-  // Listen on the hero so the artwork can stay behind the text and controls.
-  function position(event) {
-    if (scene.classList.contains('paused') || !motion.getClientRects().length ||
-        event.target.closest('a, button, .demo')) return;
-    const bounds = scene.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const y = event.clientY - bounds.top;
-    if (y >= 0 && y < bounds.height) return { x, y, lake: y >= bounds.height * .82 };
-  }
-
-  function sparkle({ x, y, lake }, distance, angle, delay) {
-    if (effects.childElementCount >= 36) return;
-    const mark = document.createElement('i');
-    mark.className = lake ? 'ring' : 'star';
-    mark.style.left = x + 'px';
-    mark.style.top = y + 'px';
-    mark.style.setProperty('--drift', `translate(${distance * Math.cos(angle)}px, ${distance * Math.sin(angle)}px)`);
-    mark.style.animationDelay = delay + 'ms';
-    mark.onanimationend = () => mark.remove();
-    effects.append(mark);
-  }
-
-  let last = 0;
-  hero.addEventListener('pointerleave', hideGlow);
-  hero.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') return;
-    const point = position(event);
-    if (!point) return hideGlow();
-    glow.style.transform = `translate(${point.x}px, ${point.y}px)`;
-    glow.style.opacity = 1;
-    if (!point.lake && event.timeStamp - last > 90) {
-      sparkle(point, 20, -Math.PI / 2, 0);
-      last = event.timeStamp;
-    }
-  });
-  hero.addEventListener('click', event => {
-    const point = position(event);
-    if (!point || !event.detail || !getSelection().isCollapsed) return;
-    const count = point.lake ? 3 : 9;
-    for (let i = 0; i < count; i++) {
-      sparkle(point, 36 + Math.random() * 54, i * 2 * Math.PI / count, i * (point.lake ? 220 : 14));
-    }
-  });
-}
-
 function setupPreview(demo) {
   const quickStart = demo.querySelector('.menu-icon');
   const options = demo.querySelector('#options');
@@ -260,7 +192,6 @@ async function loadReleases(container) {
 
 const preview = document.querySelector('.demo');
 if (preview) {
-  setupScene(document.querySelector('.scene'));
   setupPreview(preview);
   loadReleases(document.querySelector('#releases'));
   const copy = document.querySelector('.brew button');
