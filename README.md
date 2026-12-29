@@ -74,7 +74,7 @@ Every download is signed with a Developer ID certificate and notarized by Apple.
 The source is here so anyone can read what the app does. Building it yourself is supported. Two things to know:
 
 - **Trial and license**: the code contains the 7-day trial and the Dodo Payments license check. A self-built copy behaves like the download. Buying a license supports development.
-- **Analytics**: opt-out usage events go to a CloudKit container that belongs to the SleepBar developer team. A build signed by a different team cannot write to it. Remove the `TelemetryManager` calls for your own build.
+- **Analytics**: opt-out, anonymous usage events go to a CloudKit container that belongs to the SleepBar developer team. A build signed by a different team cannot write to it. Remove the `TelemetryManager` calls for your own build.
 
 ### Requirements
 
