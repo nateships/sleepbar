@@ -279,7 +279,9 @@ h1 em { white-space: nowrap; }
   font-size: 14px;
   font-weight: 550;
 }
-.menu-icon { display: flex; }
+.menu-icon { display: flex; align-items: center; height: 36px; text-align: left; }
+.menu-icon:disabled { cursor: default; }
+.menu-icon:enabled:hover img { background: #ffffff5c; }
 .menubar img { filter: brightness(0) invert(1); padding: 3px 7px; background: #ffffff32; border-radius: 6px; height: 27px; }
 .menubar > svg { width: 17px; height: 18px; stroke-width: 2.4; }
 .menubar > svg:first-of-type { width: 24px; stroke-width: 1.4; }
@@ -411,7 +413,16 @@ h3 { font-weight: 600; letter-spacing: -.035em; font-size: 23px; line-height: 1.
 .display svg:last-child { background: var(--lilac); border-radius: 100%; color: var(--night); width: 20px; height: 20px; padding: 3px; stroke-width: 3; }
 .split { display: grid; grid-template-columns: 36% 57%; justify-content: space-between; border-top: var(--edge); }
 .split h2 + p { margin: 22px 0; font-size: 17px; }
-/* Standalone comparison */
+/* Standalone pages */
+.missing {
+  min-height: 100svh;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  background: linear-gradient(#03092455, #05091b99), url(media/twilight.webp) center / cover;
+}
+.missing h1 { font-size: clamp(42px, 7vw, 90px); margin: 18px 0 36px; }
 .comparison-intro {
   text-align: center;
   padding-block: clamp(118px, 11vw, 165px) 82px;
@@ -527,7 +538,7 @@ footer span { margin-right: auto; }
     display: flex;
     flex-direction: row-reverse;
     position: absolute;
-    inset: auto auto calc(100% + 5px) calc(50% - 8px);
+    inset: auto auto 100% calc(50% - 12px);
     width: max-content;
     transform: rotate(-6deg);
     transform-origin: bottom left;

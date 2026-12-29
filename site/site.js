@@ -87,6 +87,7 @@ function setupScene(scene) {
 }
 
 function setupPreview(demo) {
+  const quickStart = demo.querySelector('.menu-icon');
   const options = demo.querySelector('#options');
   const form = demo.querySelector('#custom');
   const countdown = demo.querySelector('#countdown');
@@ -102,6 +103,7 @@ function setupPreview(demo) {
 
   function show(view, focus) {
     for (const panel of [options, form, countdown, sleeping]) panel.hidden = panel !== view;
+    quickStart.disabled = view !== options;
     demo.querySelector('.hint').hidden = view !== options;
     focus?.focus({ preventScroll: true });
   }
@@ -130,7 +132,7 @@ function setupPreview(demo) {
     clock.textContent = clockTime(startMinutes + Math.floor((now - startTime) / 60000));
     if (seconds === 0) return finish(displayOnly);
 
-    const target = clockTime(startMinutes + (endTime - startTime) / 60000);
+    const target = clockTime(startMinutes + Math.floor((endTime - startTime) / 60000));
     const subject = displayOnly ? 'Display' : 'Mac';
     remaining.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(pad).join(':');
     const warn = seconds <= 60 && options.querySelector('input').checked;
@@ -146,13 +148,19 @@ function setupPreview(demo) {
     update();
   }
 
-  function start(minutes, label) {
+  function start(seconds, label) {
     startTime = Date.now();
-    endTime = startTime + minutes * 60000;
+    endTime = startTime + seconds * 1000;
     title.textContent = label;
     show(countdown, title);
     run();
   }
+
+  quickStart.onclick = () => {
+    opener = quickStart;
+    start(5, 'Sleep timer preview');
+    demo.scrollIntoView({ block: 'nearest' });
+  };
 
   skip.onclick = () => {
     // Advance the simulated clock without changing the selected bedtime.
@@ -168,7 +176,7 @@ function setupPreview(demo) {
     button.querySelector('.target').textContent = clockTime(startMinutes + minutes);
     button.onclick = () => {
       opener = button;
-      start(minutes, button.matches('.media') ? 'When media ends' : 'Sleep timer');
+      start(minutes * 60, button.matches('.media') ? 'When media ends' : 'Sleep timer');
     };
   }
   for (const button of countdown.querySelectorAll('[data-add]')) {
@@ -214,7 +222,7 @@ function setupPreview(demo) {
       minutes.reportValidity();
       return;
     }
-    start(duration, 'Custom timer');
+    start(duration * 60, 'Custom timer');
   };
   demo.hidden = false;
 }
