@@ -65,5 +65,9 @@ run = "scripts/release-notes.sh"
 
 [tasks."site:build"]
 description = "Build the Blume site and Cloudflare Pages output"
-tools = { node = "24", pnpm = "10.34.10", bun = "1.5.0" }
 run = ["pnpm install --frozen-lockfile --ignore-scripts", "pnpm run build"]
+
+[tasks."site:build".tools]
+node = "{{ read_file(path='.node-version') | trim }}"
+pnpm = "{{ read_json(path='package.json')['packageManager'] | split(pat='@') | last }}"
+bun = "1.5.0"
