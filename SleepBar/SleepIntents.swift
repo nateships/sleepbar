@@ -6,7 +6,7 @@
 import AppIntents
 import Foundation
 
-// The actions that Siri and the Shortcuts app offer. macOS starts SleepBar in
+// The actions that SleepBar adds to the Shortcuts app. macOS starts SleepBar in
 // the background when it is not running.
 
 nonisolated enum SleepIntentError: Error, Equatable, CustomLocalizedStringResourceConvertible {
@@ -18,7 +18,7 @@ nonisolated enum SleepIntentError: Error, Equatable, CustomLocalizedStringResour
         case .locked:
             "Your SleepBar trial has ended. Open SleepBar to activate a license."
         case .alertTooLong(let minutes):
-            "The pre-sleep alert is set to \(minutes) min. Choose a longer timer, or shorten the alert in SleepBar."
+            "The pre-sleep alert is set to \(minutes) min. Choose a longer timer, or shorten or turn off the alert in SleepBar."
         }
     }
 }
@@ -42,7 +42,9 @@ extension SleepTimerManager {
     }
 }
 
-nonisolated struct StartSleepTimerIntent: AppIntent {
+// Not marked nonisolated, because Swift 6 does not allow that for the storage of
+// @Parameter. AppIntent is Sendable, so the type is nonisolated anyway (SE-0466).
+struct StartSleepTimerIntent: AppIntent {
     static let title: LocalizedStringResource = "Start Sleep Timer"
     static let description = IntentDescription(
         "Puts your Mac or its display to sleep after a number of minutes. Replaces a timer that is already running.")
@@ -92,6 +94,9 @@ nonisolated struct GetSleepTimerIntent: AppIntent {
     }
 }
 
+// Apple's guidelines say that macOS does not support App Shortcuts, so do not
+// count on Siri knowing these phrases on a Mac. Siri can run a shortcut that
+// someone made with the actions, by its name.
 nonisolated struct SleepShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

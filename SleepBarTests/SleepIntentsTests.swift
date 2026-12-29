@@ -56,6 +56,35 @@ final class SleepIntentsTests: XCTestCase {
         XCTAssertEqual(manager.minutesLeft, 10)
     }
 
+    /// Starts a countdown that is shorter than its alert, so that the alert is due at once.
+    private func startWithAlertDue() {
+        manager.setWarningThreshold(seconds: 600)
+        manager.startScheduledTimer(until: Date().addingTimeInterval(240))
+    }
+
+    /// An alert that is due opens in the next turn of the main queue.
+    private func waitForTheAlert() {
+        let turn = expectation(description: "next turn of the main queue")
+        DispatchQueue.main.async { turn.fulfill() }
+        wait(for: [turn], timeout: 1)
+    }
+
+    func testStart_whileTheAlertIsOpen_closesIt() throws {
+        startWithAlertDue()
+        waitForTheAlert()
+        XCTAssertTrue(SleepWarningWindow.shared.isVisible)
+
+        try manager.startFromShortcut(minutes: 30, canUseApp: true)
+        XCTAssertFalse(SleepWarningWindow.shared.isVisible)
+    }
+
+    func testStart_justBeforeTheAlertOpens_keepsItClosed() throws {
+        startWithAlertDue()
+        try manager.startFromShortcut(minutes: 30, canUseApp: true)
+        waitForTheAlert()
+        XCTAssertFalse(SleepWarningWindow.shared.isVisible)
+    }
+
     func testMinutesLeft_roundsUpAndIsZeroWithoutATimer() {
         XCTAssertEqual(manager.minutesLeft, 0)
         manager.setWarningEnabled(false)
