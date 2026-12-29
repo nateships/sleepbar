@@ -16,8 +16,8 @@ class SparkleHelper: ObservableObject {
 
     private init() {
         updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-        updaterController.updater.automaticallyChecksForUpdates = true
-        updaterController.updater.updateCheckInterval = 10800 // 3 hours
+        // Info.plist holds the defaults: automatic checks, every 3 hours.
+        // Setting them here would overwrite the user's own preference at each launch.
     }
 
     func checkForUpdates() {

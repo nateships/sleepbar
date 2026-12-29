@@ -102,4 +102,21 @@ final class SleepTargetDateTests: XCTestCase {
         XCTAssertEqual(c.day, 8)
         XCTAssertEqual(c.hour, 7)
     }
+
+    func testRepeatedHourWhenDSTEnds_usesThePassStillAhead() {
+        // DST ends 2026-11-01 in New York, so 1:00 to 1:59 AM occurs twice.
+        // 06:45 UTC is 1:45 AM in the second pass.
+        let secondPass = ISO8601DateFormatter().date(from: "2026-11-01T06:45:00Z")!
+        let target = sleepTargetDate(hour12: 1, minute: 50, isPM: false, from: secondPass, calendar: calendar)!
+        XCTAssertEqual(target.timeIntervalSince(secondPass), 5 * 60)
+    }
+
+    func testSkippedHourToday_keepsTheRequestedTimeTomorrow() {
+        // 2:30 AM does not exist on 2026-03-08 in New York.
+        let evening = calendar.date(from: DateComponents(year: 2026, month: 3, day: 8, hour: 20))!
+        let c = components(sleepTargetDate(hour12: 2, minute: 30, isPM: false, from: evening, calendar: calendar))
+        XCTAssertEqual(c.day, 9)
+        XCTAssertEqual(c.hour, 2)
+        XCTAssertEqual(c.minute, 30)
+    }
 }

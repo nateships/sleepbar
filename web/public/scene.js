@@ -238,10 +238,6 @@ async function setupScene(scene) {
     const active = sky[2] !== Number(midnight) || pointer.some((v, i) => Math.abs(target[i] - v) > .002) ||
       waves.some((v, i) => i % 4 === 3 && v > .06);
     if (!dirty && now - last < (active ? 15 : 48)) return;
-    if (dirty) {
-      renderer.resize(scene.getBoundingClientRect(), image.getBoundingClientRect());
-      dirty = false;
-    }
     const dt = Math.min((now - last) / 1000, .08);
     last = now;
     time += dt;
@@ -253,6 +249,14 @@ async function setupScene(scene) {
     for (let i = 0; i < waves.length; i += 4) {
       waves[i + 2] += dt;
       waves[i + 3] *= Math.exp(-dt * 1.16);
+    }
+    render();
+  }
+
+  function render() {
+    if (dirty) {
+      renderer.resize(scene.getBoundingClientRect(), image.getBoundingClientRect());
+      dirty = false;
     }
     renderer.draw(time, pointer, waves, sky);
     canvas.hidden = false;
@@ -315,6 +319,8 @@ async function setupScene(scene) {
 
   motion.onclick = () => {
     paused = !paused;
+    // The styles stop the preview's own animations while the scene has this class.
+    scene.classList.toggle('paused', paused);
     motion.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' background animation');
     motion.querySelector('path').setAttribute('d', paused ? 'M6 4l13 8-13 8Z' : 'M8 5v14M16 5v14');
     update();
@@ -327,10 +333,19 @@ async function setupScene(scene) {
     canvas.hidden = motion.hidden = true;
     renderer = null;
   });
-  canvas.addEventListener('webglcontextrestored', () => { dirty = true; update(); });
+  canvas.addEventListener('webglcontextrestored', () => {
+    dirty = true;
+    // update() stops early while paused, and the button must come back.
+    motion.hidden = false;
+    update();
+  });
   document.addEventListener('visibilitychange', update);
   reduced.addEventListener('change', update);
-  new ResizeObserver(() => dirty = true).observe(scene);
+  new ResizeObserver(() => {
+    dirty = true;
+    // No frame runs while paused, so redraw the scene here at its new size.
+    if (paused && renderer && !canvas.hidden) render();
+  }).observe(scene);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(scene);
 }
 
