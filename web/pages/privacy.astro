@@ -9,7 +9,7 @@ import Layout from "../Layout.astro";
 >
   <main id="blume-content" class="policy">
         <h1>Privacy Policy</h1>
-        <p class="effective-date">Effective November 18, 2026</p>
+        <p class="effective-date">Effective December 29, 2026</p>
 
         <div class="highlight-card">
             <p>SleepBar collects as little data as possible. Analytics are anonymous, and we never sell or share your information with third parties.</p>
@@ -18,15 +18,15 @@ import Layout from "../Layout.astro";
         <h2>Anonymous Analytics</h2>
         <p>SleepBar collects anonymous usage data to help us understand how the app is used and where to focus improvements. This data is sent via Apple's iCloud (CloudKit) infrastructure and includes:</p>
         <ul>
-            <li>A random device identifier (UUID generated locally, not linked to your Apple ID or any personal information)</li>
+            <li>A random device identifier (UUID generated locally on your Mac)</li>
             <li>App version and macOS version</li>
             <li>License status (licensed, trial, or expired)</li>
             <li>Usage events (e.g. timer started, timer completed)</li>
         </ul>
-        <p>This data is <strong>not</strong> linked to your identity, Apple ID, name, email, or any other personal information. It is stored in Apple's CloudKit public database.</p>
+        <p>This data does <strong>not</strong> include your name, email or Apple ID. Apple's CloudKit adds an ID for your iCloud account to each record. We can see that ID, but it does not tell us who you are. The data is stored in Apple's CloudKit public database.</p>
 
         <h2>Opting Out</h2>
-        <p>Analytics are enabled by default. You can disable them at any time from the About window in SleepBar. When disabled, no data is sent — the preference is stored locally on your Mac and respected immediately.</p>
+        <p>Analytics are enabled by default. You can disable them at any time from the About window in SleepBar. When disabled, no analytics are sent. The preference is stored locally on your Mac and respected immediately.</p>
 
         <h2>Licensing &amp; Payments</h2>
         <p>License purchases are processed by <a href="https://dodopayments.com/privacy-policy" target="_blank" rel="noopener">Dodo Payments</a>, our payment provider. When you purchase a license, Dodo Payments collects your name, email address, and payment details. SleepBar never sees or stores your payment information (credit card, billing address, etc.).</p>
@@ -34,11 +34,11 @@ import Layout from "../Layout.astro";
         <p>As the developer, we can see your name, email, and purchase details through the Dodo Payments merchant dashboard. This data is managed by Dodo Payments and subject to their <a href="https://dodopayments.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>.</p>
 
         <h2>Software Updates</h2>
-        <p>SleepBar uses the <a href="https://sparkle-project.org" target="_blank" rel="noopener">Sparkle</a> framework to check for updates. When checking, your device contacts our server to download the appcast feed. Sparkle may send basic system information (macOS version, app version) as part of the request. No personal data is included.</p>
+        <p>SleepBar uses the <a href="https://sparkle-project.org" target="_blank" rel="noopener">Sparkle</a> framework to check for updates. SleepBar checks automatically, about every 3 hours while it is running. Each check downloads a list of versions from GitHub, and new versions are downloaded from GitHub too. GitHub receives your IP address and the SleepBar version you use, and handles them under its own <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">privacy statement</a>.</p>
 
         <h2>Data We Don't Collect</h2>
         <ul>
-            <li>Apple IDs or iCloud account information</li>
+            <li>Your Apple ID, or the name and email of your iCloud account</li>
             <li>Payment details (credit cards, billing addresses)</li>
             <li>Location data</li>
             <li>Browsing or app usage outside of SleepBar</li>
@@ -51,11 +51,11 @@ import Layout from "../Layout.astro";
         <ul>
             <li><strong>Apple (CloudKit)</strong> — anonymous telemetry storage</li>
             <li><strong>Dodo Payments</strong> — payment processing and license validation</li>
-            <li><strong>GitHub</strong> — app distribution (DMG downloads)</li>
+            <li><strong>GitHub</strong> — app downloads, update checks and updates</li>
         </ul>
 
         <h2>Children's Privacy</h2>
-        <p>SleepBar does not knowingly collect data from children under 13. The anonymous analytics described above contain no personal information regardless of the user's age.</p>
+        <p>SleepBar does not knowingly collect data from children under 13. The anonymous analytics described above never include a name, email or Apple ID, regardless of the user's age.</p>
 
         <h2>Changes to This Policy</h2>
         <p>If this policy changes, we'll update the effective date at the top of this page. For significant changes, we'll include a note in the app's changelog.</p>
