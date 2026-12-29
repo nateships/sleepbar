@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.0](https://github.com/nateships/sleepbar/compare/v1.5.1...v1.6.0) (2026-12-29)
+
+
+### Features
+
+* control the sleep timer with Shortcuts ([#74](https://github.com/nateships/sleepbar/issues/74)) ([3a7e0dc](https://github.com/nateships/sleepbar/commit/3a7e0dc6fdac4b7399d35ec0fefb13645543c563))
+* start the sleep timer on a bedtime schedule ([#73](https://github.com/nateships/sleepbar/issues/73)) ([c156a6d](https://github.com/nateships/sleepbar/commit/c156a6df9b66912e8b05d0f57a7372c4a2d15ae5))
+
+
+### Bug Fixes
+
+* correct the privacy policy for update checks and analytics ([#78](https://github.com/nateships/sleepbar/issues/78)) ([c36c44f](https://github.com/nateships/sleepbar/commit/c36c44fdaa4ad5e13f2c9088521c7be96c7fb6c3))
+* repair automatic updates, media timers and license handling ([#75](https://github.com/nateships/sleepbar/issues/75)) ([2b0332b](https://github.com/nateships/sleepbar/commit/2b0332b534bfa02b5f1febdd0a35845290a9ab63))
+
 ## [1.5.1](https://github.com/nateships/sleepbar/compare/v1.5.0...v1.5.1) (2026-12-29)
 
 
