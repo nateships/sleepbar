@@ -25,6 +25,8 @@ class SleepTimerManager: ObservableObject {
     @Published var isAlertTimeInvalid: Bool = false // Tracks if alert time exceeds timer duration
 
     private var timer: Timer?
+    /// Held while a timer runs, so that App Nap does not slow the countdown.
+    private var activity: NSObjectProtocol?
     var endDate: Date?
     private var hasShownWarning = false
 
@@ -66,15 +68,15 @@ class SleepTimerManager: ObservableObject {
         defaults.set(mode.rawValue, forKey: sleepModeKey)
     }
 
-    static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter
-    }()
+    /// Follows the time zone and clock format of the Mac. A shared DateFormatter
+    /// would keep the ones from its first use, and the app can run for weeks.
+    static func timeText(_ date: Date) -> String {
+        date.formatted(date: .omitted, time: .shortened)
+    }
 
     var targetTimeText: String {
         guard let endDate = endDate else { return "" }
-        return Self.timeFormatter.string(from: endDate)
+        return Self.timeText(endDate)
     }
 
     func setWarningThreshold(seconds: TimeInterval) {
@@ -121,10 +123,17 @@ class SleepTimerManager: ObservableObject {
         updateTimeRemaining()
 
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        let ticker = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.updateTimeRemaining()
         }
-        timer?.tolerance = 0.1
+        ticker.tolerance = 0.1
+        // Keep counting while a menu is open or the alert is dragged.
+        RunLoop.main.add(ticker, forMode: .common)
+        timer = ticker
+        if activity == nil {
+            activity = ProcessInfo.processInfo.beginActivity(
+                options: .userInitiatedAllowingIdleSystemSleep, reason: "Sleep timer")
+        }
     }
 
     func cancelTimer(userInitiated: Bool = true) {
@@ -140,6 +149,10 @@ class SleepTimerManager: ObservableObject {
         timeRemainingText = ""
         endDate = nil
         hasShownWarning = false
+        if let activity {
+            ProcessInfo.processInfo.endActivity(activity)
+        }
+        activity = nil
     }
 
     func snoozeTimer(minutes: Int) {
@@ -147,6 +160,9 @@ class SleepTimerManager: ObservableObject {
         let newEndDate = currentEndDate.addingTimeInterval(TimeInterval(minutes * 60))
         endDate = newEndDate
         hasShownWarning = false
+        // Show the new time now, not at the next tick.
+        timeRemaining = newEndDate.timeIntervalSinceNow
+        timeRemainingText = formatTimeRemaining(timeRemaining)
         TelemetryManager.shared.track("snooze", metadata: ["minutes": minutes])
     }
 

@@ -6,6 +6,8 @@ final class StubURLProtocol: URLProtocol {
     // Maps the last path component to a status code and a JSON body. No entry means no network.
     nonisolated(unsafe) static var responses: [String: (status: Int, body: String)] = [:]
     nonisolated(unsafe) static var requestedPaths: [String] = []
+    // Runs before each reply, to change the stored license while a request is on its way.
+    nonisolated(unsafe) static var beforeReply: (() -> Void)?
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -14,10 +16,13 @@ final class StubURLProtocol: URLProtocol {
     override func startLoading() {
         let path = request.url?.lastPathComponent ?? ""
         Self.requestedPaths.append(path)
+        Self.beforeReply?()
 
+        // A body that starts with "<" is a web page.
         guard let url = request.url,
               let stub = Self.responses[path],
-              let response = HTTPURLResponse(url: url, statusCode: stub.status, httpVersion: nil, headerFields: nil) else {
+              let response = HTTPURLResponse(url: url, statusCode: stub.status, httpVersion: nil,
+                                             headerFields: stub.body.hasPrefix("<") ? ["Content-Type": "text/html; charset=UTF-8"] : nil) else {
             client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
             return
         }
@@ -41,6 +46,7 @@ final class LicenseManagerTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
         StubURLProtocol.responses = [:]
         StubURLProtocol.requestedPaths = []
+        StubURLProtocol.beforeReply = nil
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
         manager = LicenseManager(defaults: defaults, session: URLSession(configuration: configuration))
@@ -229,6 +235,29 @@ final class LicenseManagerTests: XCTestCase {
         XCTAssertNil(defaults.string(forKey: LicenseManager.Keys.licenseKey))
     }
 
+    func testRefreshLicense_legacyKeyBlockedByWebPage_keepsLicense() async {
+        storeLegacyLicense()
+        StubURLProtocol.responses["activate"] = (403, "<html><body>Access denied by the proxy</body></html>")
+
+        await manager.refreshLicense()
+
+        XCTAssertTrue(manager.isLicensed)
+        XCTAssertEqual(defaults.string(forKey: LicenseManager.Keys.licenseKey), "ABCD-1234-EFGH-5678")
+    }
+
+    func testRefreshLicense_legacyLicenseRemovedDuringTheMove_releasesTheNewInstance() async {
+        storeLegacyLicense()
+        StubURLProtocol.responses["activate"] = (201, activationJSON())
+        StubURLProtocol.responses["deactivate"] = (200, "")
+        StubURLProtocol.beforeReply = { [manager] in manager?.clearLicenseData() }
+
+        await manager.refreshLicense()
+
+        XCTAssertNil(defaults.string(forKey: LicenseManager.Keys.licenseKey))
+        XCTAssertNil(defaults.string(forKey: LicenseManager.Keys.instanceId))
+        XCTAssertEqual(StubURLProtocol.requestedPaths, ["activate", "deactivate"])
+    }
+
     func testRefreshLicense_legacyKeyAtActivationLimit_keepsLicense() async {
         storeLegacyLicense()
         StubURLProtocol.responses["activate"] = (422, "{}")
@@ -296,7 +325,55 @@ final class LicenseManagerTests: XCTestCase {
         XCTAssertNil(defaults.string(forKey: LicenseManager.Keys.licenseProvider))
     }
 
+    func testRefreshLicense_licenseReplacedDuringValidation_keepsTheNewLicense() async {
+        storeDodoLicense()
+        StubURLProtocol.responses["validate"] = (200, #"{"valid": false}"#)
+        StubURLProtocol.beforeReply = { [defaults] in defaults?.set("lki_new", forKey: LicenseManager.Keys.instanceId) }
+
+        await manager.refreshLicense()
+
+        XCTAssertTrue(manager.isLicensed)
+        XCTAssertEqual(defaults.string(forKey: LicenseManager.Keys.instanceId), "lki_new")
+    }
+
     // MARK: - activateLicense
+
+    func testActivateLicense_sameKeyAfterLockout_usesTheOldActivationAgain() async {
+        storeDodoLicense()
+        manager.isLicensed = false
+        StubURLProtocol.responses["validate"] = (200, #"{"valid": true}"#)
+
+        let result = await manager.activateLicense(key: "ABCD-1234-EFGH-5678", email: "buyer@example.com")
+
+        XCTAssertTrue(result.success)
+        XCTAssertTrue(manager.isLicensed)
+        XCTAssertEqual(defaults.string(forKey: LicenseManager.Keys.instanceId), "lki_old")
+        XCTAssertEqual(StubURLProtocol.requestedPaths, ["validate"])
+    }
+
+    func testActivateLicense_failsAfterLockout_keepsTheOldActivation() async {
+        storeDodoLicense()
+        manager.isLicensed = false
+
+        let result = await manager.activateLicense(key: "ABCD-1234-EFGH-5678", email: "buyer@example.com")
+
+        XCTAssertFalse(result.success)
+        XCTAssertEqual(defaults.string(forKey: LicenseManager.Keys.instanceId), "lki_old")
+        XCTAssertFalse(StubURLProtocol.requestedPaths.contains("deactivate"))
+    }
+
+    func testActivateLicense_otherKey_releasesTheOldActivation() async {
+        storeDodoLicense()
+        manager.isLicensed = false
+        StubURLProtocol.responses["activate"] = (201, activationJSON())
+        StubURLProtocol.responses["deactivate"] = (200, "")
+
+        let result = await manager.activateLicense(key: "NEW-KEY", email: "buyer@example.com")
+
+        XCTAssertTrue(result.success)
+        XCTAssertEqual(defaults.string(forKey: LicenseManager.Keys.instanceId), "lki_new")
+        XCTAssertEqual(StubURLProtocol.requestedPaths, ["activate", "deactivate"])
+    }
 
     func testActivateLicense_wrongEmail_failsAndReleasesInstance() async {
         StubURLProtocol.responses["activate"] = (201, activationJSON())

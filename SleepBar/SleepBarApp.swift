@@ -13,6 +13,12 @@ struct SleepBarApp: App {
 
     init() {
         TelemetryManager.shared.track("app_launch")
+
+        // The updater checks on its own only after it is created. A debug build keeps an
+        // old version number, so there it waits for "Check for Updates…" in the menu.
+        #if !DEBUG
+        _ = SparkleHelper.shared
+        #endif
     }
 
     var body: some Scene {

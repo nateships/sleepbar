@@ -16,7 +16,7 @@ description = "Signed Debug build, then run the app in the foreground. Ctrl-C qu
 run = "scripts/dev.sh"
 
 [tasks.test]
-description = "Run unit tests (Xcode must be signed in to the team)"
+description = "Run unit tests (outside CI, Xcode must be signed in to the team)"
 run = "scripts/test.sh"
 
 [tasks.lint]

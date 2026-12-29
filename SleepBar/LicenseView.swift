@@ -32,7 +32,8 @@ struct LicenseView: View {
                     .fontWeight(.bold)
 
                 if licenseManager.isTrialActive {
-                    Text("\(licenseManager.daysRemainingInTrial) days left in trial")
+                    let days = licenseManager.daysRemainingInTrial
+                    Text(days == 1 ? "1 day left in trial" : "\(days) days left in trial")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else if !licenseManager.isLicensed {
