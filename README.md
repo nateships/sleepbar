@@ -56,13 +56,13 @@ Every download is signed with a Developer ID certificate and notarized by Apple.
 - **7-day free trial** (no credit card required)
 - **$4.20** one-time purchase, lifetime updates, use on 3 Macs
 
-[Purchase License](https://sleepbar.app/purchase)
+[Purchase License](https://sleepbar.nateships.dev/purchase)
 
 ## Support
 
-- **Website**: [sleepbar.app](https://sleepbar.app)
+- **Website**: [sleepbar.nateships.dev](https://sleepbar.nateships.dev)
 - **Changelog**: [CHANGELOG.md](CHANGELOG.md)
-- **Email**: [hi@sleepbar.app](mailto:hi@sleepbar.app)
+- **Email**: [hi@nateships.dev](mailto:hi@nateships.dev)
 - **Issues**: [Report a bug](https://github.com/nateships/sleepbar/issues)
 
 ---
@@ -161,13 +161,13 @@ The version numbers in the Xcode project are not used for releases. The release 
 4. Builds and signs the DMG from the stapled app (`scripts/dmg.sh`)
 5. Notarizes and staples the DMG (`scripts/notarize.sh dmg`)
 6. Signs the DMG with the Sparkle EdDSA key and writes `build/appcast/appcast.xml`, seeded from the previous release's appcast (`scripts/appcast.sh`)
-7. Attaches `SleepBar-1.2.1.dmg`, `SleepBar.dmg` and `appcast.xml` to the draft release and publishes it. A manual release creates the release instead. `https://sleepbar.app/appcast.xml` redirects to the latest release's `appcast.xml` (see `web/public/_redirects`), so the feed updates the moment the release is published.
+7. Attaches `SleepBar-1.2.1.dmg`, `SleepBar.dmg` and `appcast.xml` to the draft release and publishes it. A manual release creates the release instead. The app reads `appcast.xml` from the latest GitHub release, so the feed updates the moment the release is published.
 8. Bumps `Casks/sleepbar.rb` in `nateships/homebrew-tap`. If only this step fails, rerun the workflow with `tap_only` checked and the version.
 
 ### Verify
 
 1. Install the previous version, open "Check for Updates", confirm the update installs.
-2. `https://sleepbar.app/appcast.xml` shows the new version.
+2. `https://github.com/nateships/sleepbar/releases/latest/download/appcast.xml` shows the new version.
 
 ---
 
@@ -214,7 +214,7 @@ sleepbar/
 │   └── Info.plist                 # Sparkle feed URL and public key
 ├── SleepBarTests/                 # Unit tests
 ├── scripts/                       # Build, sign, notarize, appcast (used by mise tasks and CI)
-├── web/                           # Blume source for sleepbar.app, including public assets and redirects
+├── web/                           # Blume source for sleepbar.nateships.dev, including public assets and redirects
 ├── .github/workflows/
 │   ├── ci.yml                     # Lint and build on PRs and main
 │   └── release.yml                # Tag-driven release

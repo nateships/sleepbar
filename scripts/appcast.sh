@@ -11,8 +11,8 @@
 #   A prior build so that Sparkle's tools exist in DerivedData.
 #
 # The previous appcast is fetched from the latest GitHub release so that
-# generate_appcast keeps the last few items. sleepbar.app/appcast.xml
-# redirects to that same asset (see web/public/_redirects).
+# generate_appcast keeps the last few items. The app reads that same asset
+# (see SUFeedURL in SleepBar/Info.plist).
 #
 # The enclosure URL points at the versioned asset on the GitHub release:
 #   https://github.com/nateships/sleepbar/releases/download/v<VERSION>/SleepBar-<VERSION>.dmg
@@ -52,7 +52,7 @@ trap cleanup EXIT
 echo "→ Generating appcast"
 "$SPARKLE_BIN/generate_appcast" "${KEY_ARGS[@]}" \
     --download-url-prefix "https://github.com/$RELEASES_REPO/releases/download/v$VERSION/" \
-    --link "https://sleepbar.app" \
+    --link "https://sleepbar.nateships.dev" \
     --maximum-versions 3 \
     "$WORK"
 

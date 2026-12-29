@@ -136,7 +136,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Future Releases
 
-Have a feature request? [Open an issue](https://github.com/nateships/sleepbar/issues) or email [hi@sleepbar.app](mailto:hi@sleepbar.app)!
+Have a feature request? [Open an issue](https://github.com/nateships/sleepbar/issues) or email [hi@nateships.dev](mailto:hi@nateships.dev)!
 
 ---
 

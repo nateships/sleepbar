@@ -68,7 +68,7 @@ struct TimerReadout: View {
 
 struct PurchaseLink: View {
     var body: some View {
-        Link("Buy · $4.20", destination: URL(string: "https://sleepbar.app/purchase")!)
+        Link("Buy · $4.20", destination: URL(string: "https://sleepbar.nateships.dev/purchase")!)
             .accessibilityLabel("Buy SleepBar for $4.20")
     }
 }

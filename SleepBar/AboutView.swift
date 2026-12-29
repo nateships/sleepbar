@@ -45,11 +45,11 @@ struct AboutView: View {
                 .foregroundStyle(.secondary)
 
             // Website Link
-            Link(destination: URL(string: "https://sleepbar.app")!) {
+            Link(destination: URL(string: "https://sleepbar.nateships.dev")!) {
                 HStack(spacing: 4) {
                     Image(systemName: "link")
                         .font(.caption)
-                    Text("sleepbar.app")
+                    Text("sleepbar.nateships.dev")
                         .font(.body)
                 }
                 .foregroundStyle(palette.accent)
