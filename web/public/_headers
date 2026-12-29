@@ -6,9 +6,16 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=()
 
-# Cache static assets for 1 week
+# Mutable paths can outlive a deployment in the edge cache.
 /media/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=3600, must-revalidate
+
+# Astro includes a content hash in each filename.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/site.webmanifest
+  Content-Type: application/manifest+json
 
 /styles.css
   Cache-Control: public, max-age=0, must-revalidate

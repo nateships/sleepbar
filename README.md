@@ -240,7 +240,15 @@ Cloudflare Pages builds from a clean checkout with these settings.
 
 The guard lets older branches publish their checked-in site. Once all deployments use Blume, the command can be simplified to `pnpm run build`. Keep the root blank so Pages sees the package manifest and lockfile before `site/` exists.
 
-The app icon source is [icon.svg](web/public/media/icon.svg). Export it at each pixel size in the Xcode app icon catalog and update both website icon formats. The GitHub profile and nateships.dev use 192px WebP copies.
+The app icon source is [icon.svg](web/public/media/icon.svg). Export it at each pixel size in the Xcode app icon catalog and update both website icon formats. The favicon PNGs and home screen icons in `web/public/` use the matching 32, 64, 256 and 512 pixel app exports. The ICO contains the 16, 32 and 64 pixel exports. The GitHub profile and nateships.dev use 192px WebP copies.
+
+The demo hint is the only text set in Caveat. If the wording changes, rebuild its small font from the original with FontTools.
+
+```sh
+uvx --from 'fonttools[woff]' pyftsubset web/fonts/caveat-latin-500-normal.woff2 \
+  --text='Try it out' --layout-features='*' --flavor=woff2 \
+  --output-file=web/public/media/fonts/caveat-hint.woff2
+```
 
 ## Signing Notes
 

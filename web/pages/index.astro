@@ -1,5 +1,6 @@
 ---
 import Layout from "../Layout.astro";
+import { mediaUrl } from "../media";
 ---
 <Layout
   path="/"
@@ -21,7 +22,7 @@ import Layout from "../Layout.astro";
       {
         "@type": "SoftwareApplication",
         "@id": "https://sleepbar.app/#software",
-        "image": "https://sleepbar.app/media/icon.png",
+        "image": "https://sleepbar.app/icon-512.png",
         "screenshot": "https://sleepbar.app/media/app.png",
         "sameAs": "https://github.com/nateships/sleepbar",
         "name": "SleepBar",
@@ -137,7 +138,7 @@ import Layout from "../Layout.astro";
             </div>
           </div>
         </div>
-        <noscript><img class="fallback" src="/media/app.webp" alt="SleepBar’s menu bar controls" width="300"></noscript>
+        <noscript><img class="fallback" src={mediaUrl("app.webp")} alt="SleepBar’s menu bar controls" width="300"></noscript>
       </div>
     </section>
 

@@ -1,4 +1,6 @@
 ---
+import { mediaUrl } from "./media";
+
 interface Props {
   title: string;
   description: string;
@@ -9,6 +11,8 @@ interface Props {
 const { title, description, socialDescription = description, path } = Astro.props;
 const home = path === "/";
 const canonical = new URL(path, Astro.site);
+const socialImage = new URL(mediaUrl("share.jpg"), Astro.site);
+const socialAlt = "SleepBar’s menu bar sleep timer over a moonlit mountain lake";
 const markdown = home ? "/index.md" : path + ".md";
 const prefix = home ? "" : "/";
 ---
@@ -19,25 +23,37 @@ const prefix = home ? "" : "/";
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
+  <meta name="application-name" content="SleepBar">
   <meta name="theme-color" content="#030924">
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <link rel="alternate" href={markdown} type="text/markdown">
   <link rel="canonical" href={canonical}>
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="SleepBar">
   <meta property="og:url" content={canonical}>
   <meta property="og:title" content={title}>
   <meta property="og:description" content={socialDescription}>
-  <meta property="og:image" content={new URL("/media/share.jpg", canonical)}>
-  <meta property="og:image:alt" content="SleepBar’s menu bar sleep timer over a moonlit mountain lake">
+  <meta property="og:image" content={socialImage}>
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content={socialAlt}>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="SleepBar">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/media/moon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/media/icon.png">
-  {home && <link rel="preload" as="image" href="/media/twilight.webp" fetchpriority="high">}
-  <link rel="preload" as="font" href="/media/fonts/instrument-serif-latin-400-italic.woff2" crossorigin>
-  <link rel="preload" as="font" href="/media/fonts/dm-sans-latin-wght-normal.woff2" crossorigin>
+  <meta name="twitter:site" content="@nateships_">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={socialDescription}>
+  <meta name="twitter:image" content={socialImage}>
+  <meta name="twitter:image:alt" content={socialAlt}>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 64x64">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/media/moon.svg">
+  <link rel="apple-touch-icon" sizes="256x256" href="/icon-256.png">
+  <link rel="manifest" href="/site.webmanifest">
+  {home && <link rel="preload" as="image" type="image/webp" href="/media/twilight.webp" fetchpriority="high">}
+  <link rel="preload" as="font" type="font/woff2" href="/media/fonts/instrument-serif-latin-400-italic.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/media/fonts/dm-sans-latin-wght-normal.woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script is:inline defer src="/site.js"></script>
   {home && <script is:inline defer src="/scene.js"></script>}
