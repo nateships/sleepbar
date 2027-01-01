@@ -21,12 +21,13 @@ import Layout from "../Layout.astro";
             <li>A random device identifier (UUID generated locally on your Mac)</li>
             <li>App version and macOS version</li>
             <li>License status (licensed, trial, or expired)</li>
-            <li>Usage events (e.g. timer started, timer completed)</li>
+            <li>Usage events (e.g. SleepBar was active that day, timer started, timer completed), with details such as the length of a timer and whether you, a schedule, a shortcut or the end of your media started it</li>
+            <li>Failed license activations, with the type of error but never your license key or email</li>
         </ul>
         <p>This data does <strong>not</strong> include your name, email or Apple ID. Apple's CloudKit adds an ID for your iCloud account to each record. We can see that ID, but it does not tell us who you are. The data is stored in Apple's CloudKit public database.</p>
 
         <h2>Opting Out</h2>
-        <p>Analytics are enabled by default. You can disable them at any time from the About window in SleepBar. When disabled, no analytics are sent. The preference is stored locally on your Mac and respected immediately.</p>
+        <p>Analytics are enabled by default. You can disable them at any time from the About window in SleepBar. When disabled, no analytics are sent. SleepBar keeps events that it could not send on your Mac and tries again later. Turning analytics off deletes them. The preference is stored locally on your Mac and respected immediately.</p>
 
         <h2>Licensing &amp; Payments</h2>
         <p>License purchases are processed by <a href="https://dodopayments.com/privacy-policy" target="_blank" rel="noopener">Dodo Payments</a>, our payment provider. When you purchase a license, Dodo Payments collects your name, email address, and payment details. SleepBar never sees or stores your payment information (credit card, billing address, etc.).</p>
@@ -34,7 +35,7 @@ import Layout from "../Layout.astro";
         <p>As the developer, we can see your name, email, and purchase details through the Dodo Payments merchant dashboard. This data is managed by Dodo Payments and subject to their <a href="https://dodopayments.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>.</p>
 
         <h2>Software Updates</h2>
-        <p>SleepBar uses the <a href="https://sparkle-project.org" target="_blank" rel="noopener">Sparkle</a> framework to check for updates. SleepBar checks automatically, about every 3 hours while it is running, and may also check each time it starts. Each check downloads a list of versions from GitHub, and new versions are downloaded from GitHub too. GitHub receives your IP address and the SleepBar version you use, and handles them under its own <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">privacy statement</a>.</p>
+        <p>SleepBar uses the <a href="https://sparkle-project.org" target="_blank" rel="noopener">Sparkle</a> framework to check for updates. SleepBar checks automatically, about every 3 hours while it is running, and may also check each time it starts. Each check goes through our website, which forwards it to a list of versions on GitHub. New versions are downloaded from GitHub too. Our website is hosted by <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare</a>, which records the IP address and the SleepBar version of each check for about a month. We use this to count which versions are in use, also when analytics are turned off. Some versions check GitHub directly instead. GitHub receives your IP address and the SleepBar version you use, and handles them under its own <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">privacy statement</a>.</p>
 
         <h2>Data We Don't Collect</h2>
         <ul>
@@ -49,9 +50,10 @@ import Layout from "../Layout.astro";
         <h2>Third Parties</h2>
         <p>SleepBar does not share data with advertisers, data brokers, or analytics platforms. The only third parties involved are:</p>
         <ul>
-            <li><strong>Apple (CloudKit)</strong> — anonymous telemetry storage</li>
-            <li><strong>Dodo Payments</strong> — payment processing and license validation</li>
-            <li><strong>GitHub</strong> — app downloads, update checks and updates</li>
+            <li><strong>Apple (CloudKit)</strong>: anonymous telemetry storage</li>
+            <li><strong>Dodo Payments</strong>: payment processing and license validation</li>
+            <li><strong>GitHub</strong>: app downloads, update checks and updates</li>
+            <li><strong>Cloudflare</strong>: website hosting and update checks</li>
         </ul>
 
         <h2>Children's Privacy</h2>

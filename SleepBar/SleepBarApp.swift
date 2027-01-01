@@ -13,7 +13,7 @@ struct SleepBarApp: App {
     @StateObject private var scheduler = SleepScheduler.shared
 
     init() {
-        TelemetryManager.shared.track("app_launch")
+        TelemetryManager.shared.start()
         // Start the schedule now. SwiftUI can wait until the menu first opens.
         _ = SleepScheduler.shared
 
