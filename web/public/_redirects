@@ -2,8 +2,9 @@
 # /download /index.html#download 302
 
 # The Sparkle feed and the changelog live on GitHub. The app reads the feed
-# from GitHub. Version 1.5.0 and earlier poll sleepbar.app/appcast.xml, so
-# this path must keep working until that domain ends.
+# through this path, so that Cloudflare counts the update checks by version.
+# Keep it working on both domains: version 1.5.0 and earlier poll
+# sleepbar.app/appcast.xml. Some later versions read GitHub directly.
 /appcast.xml https://github.com/nateships/sleepbar/releases/latest/download/appcast.xml 302
 /CHANGELOG.md https://raw.githubusercontent.com/nateships/sleepbar/main/CHANGELOG.md 302
 
