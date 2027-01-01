@@ -17,10 +17,11 @@ struct SleepBarApp: App {
         // Start the schedule now. SwiftUI can wait until the menu first opens.
         _ = SleepScheduler.shared
 
-        // The updater checks on its own only after it is created. A debug build keeps an
-        // old version number, so there it waits for "Check for Updates…" in the menu.
+        // Check at every launch. After that, the updater checks on its own schedule.
+        // A debug build keeps an old version number, so there it waits for
+        // "Check for Updates…" in the menu.
         #if !DEBUG
-        _ = SparkleHelper.shared
+        SparkleHelper.shared.checkAtLaunch()
         #endif
     }
 

@@ -9,11 +9,17 @@ import SwiftUI
 
 struct MenuBarLabel: View {
     @EnvironmentObject var timerManager: SleepTimerManager
+    @ObservedObject private var updateNotice = UpdateNotice.shared
 
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: timerManager.isActive ? "moon.zzz.fill" : "moon.zzz")
                 .symbolRenderingMode(.hierarchical)
+
+            if updateNotice.availableVersion != nil {
+                Text("•")
+                    .accessibilityLabel("Update available")
+            }
 
             if timerManager.isActive {
                 Text(timerManager.timeRemainingText)

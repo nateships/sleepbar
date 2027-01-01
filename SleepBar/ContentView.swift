@@ -30,6 +30,7 @@ func filterMinute(_ value: String) -> String {
 struct ContentView: View {
     @EnvironmentObject var timerManager: SleepTimerManager
     @ObservedObject private var licenseManager = LicenseManager.shared
+    @ObservedObject private var updateNotice = UpdateNotice.shared
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
     @State private var selectedSleepMode: SleepMode = .system
@@ -91,6 +92,9 @@ struct ContentView: View {
                 Spacer()
                 appMenu
             }
+            if let version = updateNotice.availableVersion {
+                updateRow(version)
+            }
             Divider()
             if timerManager.isActive {
                 activeTimerView
@@ -111,6 +115,25 @@ struct ContentView: View {
             refreshID = UUID()
             nowPlaying.refresh()
         }
+    }
+
+    private func updateRow(_ version: String) -> some View {
+        Button {
+            dismiss()
+            SparkleHelper.shared.checkForUpdates()
+        } label: {
+            HStack {
+                Image(systemName: "arrow.down.circle.fill")
+                    .foregroundStyle(palette.accent)
+                Text("Update available")
+                Spacer()
+                Text(version)
+                    .fontWeight(.regular)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12)
+        }
+        .buttonStyle(SleepButtonStyle())
     }
 
     private var appMenu: some View {
