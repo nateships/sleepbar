@@ -14,6 +14,9 @@
 # generate_appcast keeps the last few items. The app reads that same asset
 # (see SUFeedURL in SleepBar/Info.plist).
 #
+# The CHANGELOG.md section of VERSION goes into the appcast, so the update window
+# shows it. The links to pull requests and commits are left out.
+#
 # The enclosure URL points at the versioned asset on the GitHub release:
 #   https://github.com/nateships/sleepbar/releases/download/v<VERSION>/SleepBar-<VERSION>.dmg
 
@@ -30,6 +33,11 @@ WORK="$BUILD_DIR/appcast"
 rm -rf "$WORK"
 mkdir -p "$WORK"
 cp "$DMG_PATH" "$WORK/SleepBar-$VERSION.dmg"
+
+# generate_appcast takes the notes from the file with the same name as the DMG.
+"$ROOT/scripts/release-notes.sh" \
+    | sed -E -e 's/,? *(closes )?\(?\[(#[0-9]+|[0-9a-f]{7,40})\]\([^)]*\)\)?//g' -e '/./,$!d' \
+    > "$WORK/SleepBar-$VERSION.md"
 
 PREVIOUS_APPCAST_URL="https://github.com/$RELEASES_REPO/releases/latest/download/appcast.xml"
 if curl -fsSL -o "$WORK/appcast.xml" "$PREVIOUS_APPCAST_URL"; then
@@ -56,6 +64,7 @@ echo "→ Generating appcast"
     --download-url-prefix "https://github.com/$RELEASES_REPO/releases/download/v$VERSION/" \
     --link "https://sleepbar.nateships.dev" \
     --maximum-versions 3 \
+    --embed-release-notes \
     "$WORK"
 
 echo "✓ Wrote: $WORK/appcast.xml"
