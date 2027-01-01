@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.7.0](https://github.com/nateships/sleepbar/compare/v1.6.0...v1.7.0) (2027-01-01)
+
+
+### Features
+
+* check for updates at every launch and show them quietly ([#82](https://github.com/nateships/sleepbar/issues/82)) ([f5d34e1](https://github.com/nateships/sleepbar/commit/f5d34e1b84d243e4b202b4836ed1b2aab274ab05))
+* make analytics reliable and count versions in use ([#85](https://github.com/nateships/sleepbar/issues/85)) ([754eece](https://github.com/nateships/sleepbar/commit/754eece32c949724b735fc413ffbfd4f1d8b6963))
+* show the changelog in the update window ([#83](https://github.com/nateships/sleepbar/issues/83)) ([2601336](https://github.com/nateships/sleepbar/commit/2601336f799f48a330fb879c073f003f3a9a3ef5))
+
 ## [1.6.0](https://github.com/nateships/sleepbar/compare/v1.5.1...v1.6.0) (2026-12-29)
 
 
