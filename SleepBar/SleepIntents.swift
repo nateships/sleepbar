@@ -32,7 +32,7 @@ extension SleepTimerManager {
         guard !warningEnabled || warningThreshold < duration else {
             throw SleepIntentError.alertTooLong(minutes: Int(warningThreshold / 60))
         }
-        startTimer(seconds: duration)
+        startTimer(seconds: duration, startedBy: .shortcut)
     }
 
     /// Rounded up, so that a running timer never reports 0.

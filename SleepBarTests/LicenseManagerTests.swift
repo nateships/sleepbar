@@ -39,6 +39,7 @@ final class LicenseManagerTests: XCTestCase {
     private var defaults: UserDefaults!
     private var manager: LicenseManager!
     private let suiteName = "LicenseManagerTests"
+    private var events: [(type: String, reason: String?)] = []
 
     override func setUp() {
         super.setUp()
@@ -50,6 +51,8 @@ final class LicenseManagerTests: XCTestCase {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
         manager = LicenseManager(defaults: defaults, session: URLSession(configuration: configuration))
+        events = []
+        manager.track = { [weak self] type, details in self?.events.append((type, details.reason)) }
     }
 
     private func activationJSON(productId: String? = nil, email: String = "buyer@example.com") -> String {
@@ -415,6 +418,30 @@ final class LicenseManagerTests: XCTestCase {
 
         XCTAssertFalse(result.success)
         XCTAssertFalse(manager.isLicensed)
+    }
+
+    func testActivateLicense_failure_tracksTheReason() async {
+        for (status, body, reason) in [
+            (403, "{}", "key_not_active"),
+            (404, "{}", "key_not_found"),
+            (422, "{}", "limit_reached"),
+            (500, "{}", "server"),
+            (403, "<html>", "network"),
+            (201, activationJSON(productId: "pdt_other"), "wrong_product"),
+            (201, activationJSON(email: "other@example.com"), "email_mismatch")
+        ] {
+            events = []
+            StubURLProtocol.responses["activate"] = (status, body)
+            _ = await manager.activateLicense(key: "ABCD-1234", email: "buyer@example.com")
+            XCTAssertEqual(events.map(\.type), ["license_activation_failed"], reason)
+            XCTAssertEqual(events.first?.reason, reason)
+        }
+    }
+
+    func testActivateLicense_success_tracksTheActivation() async {
+        StubURLProtocol.responses["activate"] = (201, activationJSON())
+        _ = await manager.activateLicense(key: "ABCD-1234", email: "buyer@example.com")
+        XCTAssertEqual(events.map(\.type), ["license_activated"])
     }
 
     // MARK: - shouldPerformValidation

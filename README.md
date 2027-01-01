@@ -163,7 +163,7 @@ The version numbers in the Xcode project are not used for releases. The release 
 4. Builds and signs the DMG from the stapled app (`scripts/dmg.sh`)
 5. Notarizes and staples the DMG (`scripts/notarize.sh dmg`)
 6. Signs the DMG with the Sparkle EdDSA key and writes `build/appcast/appcast.xml`, seeded from the previous release's appcast (`scripts/appcast.sh`)
-7. Attaches `SleepBar-1.2.1.dmg`, `SleepBar.dmg` and `appcast.xml` to the draft release and publishes it. A manual release creates the release instead. The app reads `appcast.xml` from the latest GitHub release, so the feed updates the moment the release is published.
+7. Attaches `SleepBar-1.2.1.dmg`, `SleepBar.dmg` and `appcast.xml` to the draft release and publishes it. A manual release creates the release instead. The app reads `https://sleepbar.nateships.dev/appcast.xml`, which redirects to the file of the latest GitHub release, so the feed updates the moment the release is published.
 8. Bumps `Casks/sleepbar.rb` in `nateships/homebrew-tap`. If only this step fails, rerun the workflow with `tap_only` checked and the version.
 
 ### Verify
@@ -258,6 +258,7 @@ uvx --from 'fonttools[woff]' pyftsubset web/fonts/caveat-latin-500-normal.woff2 
 
 - **Hardened Runtime** is enabled. Library validation is disabled for the Sparkle framework.
 - **App Sandbox** is off. Required for `pmset` and drive ejection.
+- Before a release sends a new telemetry field, add the field in the CloudKit Console and deploy the schema to production. Until then CloudKit refuses the whole record.
 - Entitlements include CloudKit and push, so a Developer ID **provisioning profile** is required at export. Xcode manages this automatically in the GUI; CI uses the profile from `DEVELOPER_ID_PROFILE_BASE64`.
 
 ## License

@@ -288,7 +288,7 @@ struct ContentView: View {
                 Button {
                     guard licenseManager.canUseApp else { return showWindow("license") }
                     customTimerWasLastUsed = false
-                    timerManager.startTimer(until: item.endDate)
+                    timerManager.startTimer(until: item.endDate, startedBy: .media)
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: licenseManager.canUseApp ? "waveform" : "lock.fill")

@@ -27,6 +27,9 @@ class LicenseManager: ObservableObject {
     private let session: URLSession
     private var retryTask: Task<Void, Never>?
 
+    /// Tests replace this to read the events.
+    var track: (String, TelemetryDetails) -> Void = { TelemetryManager.shared.track($0, $1) }
+
     // Dodo Payments license API. These endpoints are public. An API key is not necessary.
     static let apiEndpoint = "https://live.dodopayments.com/licenses"
 
@@ -169,9 +172,25 @@ class LicenseManager: ObservableObject {
     enum ActivationResult {
         case activated(Activation)
         // The license server refused the key. The message is for the user.
-        case rejected(String)
+        case rejected(ActivationFailure, String)
         case limitReached
-        case connectivityError(String)
+        case connectivityError(ActivationFailure, String)
+    }
+
+    /// Why an activation failed, for the analytics. Never the key, the email or the message.
+    enum ActivationFailure: String {
+        case keyNotFound = "key_not_found"
+        case keyNotActive = "key_not_active"
+        case limitReached = "limit_reached"
+        case wrongProduct = "wrong_product"
+        case emailMismatch = "email_mismatch"
+        case network
+        case server
+    }
+
+    private func activationFailed(_ failure: ActivationFailure, _ message: String) -> (success: Bool, error: String?) {
+        track("license_activation_failed", TelemetryDetails(reason: failure.rawValue))
+        return (false, message)
     }
 
     func activateLicense(key: String, email: String) async -> (success: Bool, error: String?) {
@@ -194,6 +213,7 @@ class LicenseManager: ObservableObject {
                 self.customerName = self.defaults.string(forKey: Keys.customerName)
                 self.customerEmail = oldEmail
             }
+            track("license_activated", TelemetryDetails())
             return (true, nil)
         }
 
@@ -203,14 +223,14 @@ class LicenseManager: ObservableObject {
             // because a failed attempt must not use one of the activations of the key.
             guard activation.productId == Self.productId else {
                 _ = await requestDeactivation(key: normalizedKey, instanceId: activation.instanceId)
-                return (false, "This license key is not valid for SleepBar")
+                return activationFailed(.wrongProduct, "This license key is not valid for SleepBar")
             }
 
             // SECURITY: Validate customer email
             if let customerEmail = activation.customerEmail,
                customerEmail.lowercased() != normalizedEmail {
                 _ = await requestDeactivation(key: normalizedKey, instanceId: activation.instanceId)
-                return (false, "Email address does not match the purchase email")
+                return activationFailed(.emailMismatch, "Email address does not match the purchase email")
             }
 
             defaults.set(instanceName, forKey: Keys.instanceName)
@@ -229,18 +249,18 @@ class LicenseManager: ObservableObject {
                 _ = await requestDeactivation(key: oldKey, instanceId: oldInstanceId)
             }
 
-            TelemetryManager.shared.track("license_activated")
+            track("license_activated", TelemetryDetails())
 
             return (true, nil)
 
-        case .rejected(let message):
-            return (false, message)
+        case .rejected(let failure, let message):
+            return activationFailed(failure, message)
 
         case .limitReached:
-            return (false, "This license key is in use on the maximum number of Macs. Deactivate it on one Mac, then try again.")
+            return activationFailed(.limitReached, "This license key is in use on the maximum number of Macs. Deactivate it on one Mac, then try again.")
 
-        case .connectivityError(let reason):
-            return (false, reason)
+        case .connectivityError(let failure, let message):
+            return activationFailed(failure, message)
         }
     }
 
@@ -289,7 +309,7 @@ class LicenseManager: ObservableObject {
                 self.customerEmail = self.defaults.string(forKey: Keys.customerEmail)
             }
 
-        case .rejected(let message):
+        case .rejected(_, let message):
             print("[LicenseManager] License server refused the stored license key: \(message)")
             await revokeLicense()
 
@@ -298,7 +318,7 @@ class LicenseManager: ObservableObject {
             // Keep the license, because the customer did nothing wrong.
             print("[LicenseManager] Activation limit reached for the stored license key. Keeping license active")
 
-        case .connectivityError(let reason):
+        case .connectivityError(_, let reason):
             // The next launch or the periodic check tries again.
             print("[LicenseManager] Could not move the stored license key: \(reason)")
         }
@@ -360,20 +380,20 @@ class LicenseManager: ObservableObject {
             switch response.statusCode {
             case 200, 201:
                 guard let activation = parseActivation(data) else {
-                    return .connectivityError("Activation failed: the response is not complete")
+                    return .connectivityError(.server, "Activation failed: the response is not complete")
                 }
                 return .activated(activation)
             case 403:
-                return .rejected("This license key is not active")
+                return .rejected(.keyNotActive, "This license key is not active")
             case 404:
-                return .rejected("License key not found")
+                return .rejected(.keyNotFound, "License key not found")
             case 422:
                 return .limitReached
             default:
-                return .connectivityError("Activation failed (HTTP \(response.statusCode))")
+                return .connectivityError(.server, "Activation failed (HTTP \(response.statusCode))")
             }
         } catch {
-            return .connectivityError("Network error: \(error.localizedDescription)")
+            return .connectivityError(.network, "Network error: \(error.localizedDescription)")
         }
     }
 
@@ -536,7 +556,7 @@ class LicenseManager: ObservableObject {
         defaults.removeObject(forKey: Keys.customerEmail)
         defaults.removeObject(forKey: Keys.customerName)
 
-        TelemetryManager.shared.track("license_deactivated")
+        track("license_deactivated", TelemetryDetails())
 
         await MainActor.run {
             self.checkLicenseStatus()

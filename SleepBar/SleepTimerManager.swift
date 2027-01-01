@@ -15,6 +15,11 @@ enum SleepMode: String, CaseIterable {
     case display = "Display Only"
 }
 
+/// What started a timer, for the analytics.
+enum TimerStart: String {
+    case manual, media, schedule, shortcut
+}
+
 class SleepTimerManager: ObservableObject {
     static let shared = SleepTimerManager()
 
@@ -106,14 +111,14 @@ class SleepTimerManager: ObservableObject {
         startTimer(seconds: TimeInterval(minutes * 60))
     }
 
-    func startTimer(seconds: TimeInterval) {
-        beginTimer(endDate: Date().addingTimeInterval(seconds), duration: seconds)
+    func startTimer(seconds: TimeInterval, startedBy: TimerStart = .manual) {
+        beginTimer(endDate: Date().addingTimeInterval(seconds), duration: seconds, startedBy: startedBy)
     }
 
-    func startTimer(until targetDate: Date) {
+    func startTimer(until targetDate: Date, startedBy: TimerStart = .manual) {
         let duration = targetDate.timeIntervalSinceNow
         guard duration > 0 else { return }
-        beginTimer(endDate: targetDate, duration: duration)
+        beginTimer(endDate: targetDate, duration: duration, startedBy: startedBy)
     }
 
     /// Starts the countdown of the bedtime schedule. Nobody is there to correct
@@ -121,10 +126,11 @@ class SleepTimerManager: ObservableObject {
     func startScheduledTimer(until bedtime: Date) {
         let duration = bedtime.timeIntervalSinceNow
         guard duration > 0 else { return }
-        beginTimer(endDate: bedtime, duration: duration, requiresAlertFits: false)
+        beginTimer(endDate: bedtime, duration: duration, startedBy: .schedule, requiresAlertFits: false)
     }
 
-    private func beginTimer(endDate newEndDate: Date, duration: TimeInterval, requiresAlertFits: Bool = true) {
+    private func beginTimer(endDate newEndDate: Date, duration: TimeInterval, startedBy: TimerStart,
+                            requiresAlertFits: Bool = true) {
         if requiresAlertFits && warningEnabled && warningThreshold >= duration {
             isAlertTimeInvalid = true
             return
@@ -142,10 +148,8 @@ class SleepTimerManager: ObservableObject {
         snoozedAlertTime = nil
         asleepAtLastTick = asleepClock()
 
-        TelemetryManager.shared.track("timer_start", metadata: [
-            "duration": duration,
-            "sleepMode": sleepMode.rawValue
-        ])
+        TelemetryManager.shared.track("timer_start", TelemetryDetails(
+            startedBy: startedBy.rawValue, durationSeconds: duration, sleepMode: sleepMode.rawValue))
 
         updateTimeRemaining()
 
@@ -165,9 +169,7 @@ class SleepTimerManager: ObservableObject {
 
     func cancelTimer(userInitiated: Bool = true) {
         if userInitiated && isActive {
-            TelemetryManager.shared.track("timer_cancel", metadata: [
-                "timeRemaining": timeRemaining
-            ])
+            TelemetryManager.shared.track("timer_cancel", TelemetryDetails(secondsLeft: timeRemaining))
         }
         timer?.invalidate()
         timer = nil
@@ -198,7 +200,7 @@ class SleepTimerManager: ObservableObject {
         // Show the new time now, not at the next tick.
         timeRemaining = newEndDate.timeIntervalSinceNow
         timeRemainingText = formatTimeRemaining(timeRemaining)
-        TelemetryManager.shared.track("snooze", metadata: ["minutes": minutes])
+        TelemetryManager.shared.track("snooze", TelemetryDetails(snoozeMinutes: minutes))
     }
 
     private func updateTimeRemaining() {
@@ -232,9 +234,7 @@ class SleepTimerManager: ObservableObject {
     }
 
     private func showWarningWindow() {
-        TelemetryManager.shared.track("warning_shown", metadata: [
-            "warningThreshold": warningThreshold
-        ])
+        TelemetryManager.shared.track("warning_shown", TelemetryDetails(alertSeconds: warningThreshold))
         DispatchQueue.main.async { [weak self] in
             // A shortcut can replace the timer before this runs. The new timer has
             // not reached its alert yet, so hasShownWarning is false again.
@@ -272,9 +272,7 @@ class SleepTimerManager: ObservableObject {
     }
 
     func executeSleep() {
-        TelemetryManager.shared.track("timer_complete", metadata: [
-            "sleepMode": sleepMode.rawValue
-        ])
+        TelemetryManager.shared.track("timer_complete", TelemetryDetails(sleepMode: sleepMode.rawValue))
 
         SleepWarningWindow.shared.hide()
 
